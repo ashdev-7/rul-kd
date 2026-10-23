@@ -1,0 +1,2 @@
+# store every file byte-for-byte: recorded SHA-256 values must stay valid (D-043)
+* -text

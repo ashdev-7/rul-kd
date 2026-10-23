@@ -1,0 +1,15 @@
+{
+ "dataset": "FD001",
+ "model": "GBT",
+ "seed": 6,
+ "window": 60,
+ "hp": {
+  "learning_rate": 0.03,
+  "max_leaf_nodes": 31,
+  "l2": 10.0
+ },
+ "val_rmse": 11.75598721233551,
+ "best_iter": 181,
+ "train_rmse_eval": null,
+ "params": 11041
+}

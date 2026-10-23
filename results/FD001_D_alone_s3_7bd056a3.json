@@ -1,0 +1,107 @@
+{
+ "name": "FD001_D_alone_s3_7bd056a3",
+ "cfg": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "alpha": 0.0,
+  "beta": 0.0,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": null,
+  "init": null,
+  "frac": 0.25,
+  "dataset": "FD001",
+  "model": "D",
+  "arm": "alone",
+  "seed": 3
+ },
+ "val_rmse": 23.048593626541184,
+ "train_rmse_eval": 17.03690118600603,
+ "best_epoch": 5,
+ "epochs_run": 15,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 92.37903209689684,
+   "val_rmse": 72.21661796507713
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 69.78731205012326,
+   "val_rmse": 45.34943735714772
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 36.924085075074295,
+   "val_rmse": 26.229649916713782
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 20.65188126270451,
+   "val_rmse": 26.815432211853683
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 17.589266602028253,
+   "val_rmse": 23.048593626541184
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 17.005311464329303,
+   "val_rmse": 23.44164948320134
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 16.812238734486836,
+   "val_rmse": 23.65562882749506
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 16.52274804740718,
+   "val_rmse": 23.512678754657685
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 16.52045871648563,
+   "val_rmse": 23.61443935553485
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 16.422298942236672,
+   "val_rmse": 23.517279390540384
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 16.350018692177205,
+   "val_rmse": 23.45264196969596
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 16.26799050024004,
+   "val_rmse": 23.54996893831318
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 16.14356447596108,
+   "val_rmse": 23.374866609532834
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 16.00223219871927,
+   "val_rmse": 23.40036782030489
+  },
+  {
+   "epoch": 15,
+   "train_rmse": 15.957748927637308,
+   "val_rmse": 23.471936211525822
+  }
+ ],
+ "params": 985,
+ "n_train_windows": 3957,
+ "n_val_windows": 3568,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 1.1596472263336182
+}

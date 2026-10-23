@@ -1,18 +1,16 @@
+# copyrighted PDFs of the reviewed papers
+past-papers/
+# old attempt, kept locally only
+rul-kd-archived/
+findings-archived-work.txt
+# raw Kaggle downloads (the curated results/ folder is committed instead)
+kaggle-output/
+code/kaggle/
+code/kaggle_run.ipynb
 __pycache__/
-*.pyc
-.venv/
-venv/
-env/
-data/raw/*
-data/processed/*
-checkpoints/*.pt
-results/*.csv
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-!checkpoints/.gitkeep
-!results/.gitkeep
-.DS_Store
-*.ipynb_checkpoints
-
-# Local Claude Code tool config (machine-specific, not project code)
-.claude/
+.pytest_cache/
+*.tmp
+# downloaded Kaggle outputs, imported into results/ after checks
+downloads/
+# licence not yet chosen (D-043)
+LICENSE

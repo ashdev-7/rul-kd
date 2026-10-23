@@ -1,0 +1,16 @@
+{
+ "dataset": "FD002",
+ "model": "MLP",
+ "seed": 7,
+ "window": 60,
+ "hp": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.001
+ },
+ "val_rmse": 13.44469241499033,
+ "best_epoch": 11,
+ "epochs_run": 21,
+ "train_rmse_eval": 9.018846333569916,
+ "params": 58049
+}

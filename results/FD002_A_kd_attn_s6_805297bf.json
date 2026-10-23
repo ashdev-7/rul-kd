@@ -1,0 +1,130 @@
+{
+ "name": "FD002_A_kd_attn_s6_805297bf",
+ "cfg": {
+  "lr": 0.0003,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "alpha": 0.25,
+  "beta": 0.1,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": "FD002_T_alone_s6_3d7ddcae",
+  "dataset": "FD002",
+  "model": "A",
+  "arm": "kd_attn",
+  "seed": 6
+ },
+ "val_rmse": 18.142970980967874,
+ "train_rmse_eval": 14.305295086066325,
+ "best_epoch": 10,
+ "epochs_run": 20,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 87.43053259044642,
+   "val_rmse": 28.773867111595386
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 21.89575013543065,
+   "val_rmse": 25.52897958325666
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 20.382835638081172,
+   "val_rmse": 23.72054281984563
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 18.69004638894845,
+   "val_rmse": 20.802179561829753
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 17.38132166739159,
+   "val_rmse": 19.780245123660805
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 16.380061380218578,
+   "val_rmse": 19.284900178384504
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 15.875285955138443,
+   "val_rmse": 18.94702218391693
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 15.434497036445224,
+   "val_rmse": 18.67090391745456
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 15.171206763599756,
+   "val_rmse": 18.688769644972474
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 14.95427037467625,
+   "val_rmse": 18.142970980967874
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 14.770378806639831,
+   "val_rmse": 18.381875624838997
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 14.543053420402606,
+   "val_rmse": 18.4629252640639
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 14.360462322446816,
+   "val_rmse": 18.257151780700816
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 14.119155792546092,
+   "val_rmse": 18.43275252862109
+  },
+  {
+   "epoch": 15,
+   "train_rmse": 13.964074574836905,
+   "val_rmse": 18.973247513638356
+  },
+  {
+   "epoch": 16,
+   "train_rmse": 13.832800011893676,
+   "val_rmse": 18.470477178916003
+  },
+  {
+   "epoch": 17,
+   "train_rmse": 13.660185554668635,
+   "val_rmse": 18.905320610559865
+  },
+  {
+   "epoch": 18,
+   "train_rmse": 13.523562798378121,
+   "val_rmse": 18.75462364340928
+  },
+  {
+   "epoch": 19,
+   "train_rmse": 13.315048706135885,
+   "val_rmse": 19.25044227240701
+  },
+  {
+   "epoch": 20,
+   "train_rmse": 13.157597311096405,
+   "val_rmse": 18.676691816782004
+  }
+ ],
+ "params": 18625,
+ "n_train_windows": 39707,
+ "n_val_windows": 9112,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 29.951844692230225
+}

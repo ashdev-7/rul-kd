@@ -1,0 +1,105 @@
+{
+ "name": "FD001_A_alone_s0_2adbcb95",
+ "cfg": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.0,
+  "alpha": 0.0,
+  "beta": 0.0,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": null,
+  "dataset": "FD001",
+  "model": "A",
+  "arm": "alone",
+  "seed": 0
+ },
+ "val_rmse": 14.17755959654291,
+ "train_rmse_eval": 12.795620896865548,
+ "best_epoch": 5,
+ "epochs_run": 15,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 91.53265153454002,
+   "val_rmse": 22.247783079579445
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 22.485195929069683,
+   "val_rmse": 19.58420052626944
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 20.14639404799026,
+   "val_rmse": 16.70009921319343
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 15.836250835140536,
+   "val_rmse": 14.342536548350045
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 14.214824158248634,
+   "val_rmse": 14.17755959654291
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 13.412406858555656,
+   "val_rmse": 15.150313827672429
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 12.962975497003061,
+   "val_rmse": 14.256808338259425
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 11.852364465557633,
+   "val_rmse": 14.961826052110172
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 11.627996267949168,
+   "val_rmse": 14.877583121759846
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 10.940317306258237,
+   "val_rmse": 14.666364364480218
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 10.656220572859803,
+   "val_rmse": 14.641111693571142
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 10.202715802973605,
+   "val_rmse": 15.477201645476416
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 9.816577104327415,
+   "val_rmse": 15.899142373175534
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 9.572577201321053,
+   "val_rmse": 15.230021158550644
+  },
+  {
+   "epoch": 15,
+   "train_rmse": 9.455900898646023,
+   "val_rmse": 15.060370289605624
+  }
+ ],
+ "params": 18625,
+ "n_train_windows": 14820,
+ "n_val_windows": 3911,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 6.51483678817749
+}

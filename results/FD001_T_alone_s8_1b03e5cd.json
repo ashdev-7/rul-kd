@@ -1,0 +1,102 @@
+{
+ "name": "FD001_T_alone_s8_1b03e5cd",
+ "cfg": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "alpha": 0.0,
+  "beta": 0.0,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": null,
+  "init": 2008,
+  "frac": null,
+  "dataset": "FD001",
+  "model": "T",
+  "arm": "alone",
+  "seed": 8
+ },
+ "val_rmse": 15.897488690945131,
+ "train_rmse_eval": 10.784768717526566,
+ "best_epoch": 4,
+ "epochs_run": 14,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 39.353109704838964,
+   "val_rmse": 22.77906545954271
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 19.884034955106124,
+   "val_rmse": 19.89714603312832
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 15.875470394565637,
+   "val_rmse": 16.339267603081773
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 13.102521573022166,
+   "val_rmse": 15.897488690945131
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 11.022594947365628,
+   "val_rmse": 17.69072763189163
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 10.325203405367098,
+   "val_rmse": 16.593164146941366
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 9.130674211665891,
+   "val_rmse": 16.066480158979708
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 8.0333373369785,
+   "val_rmse": 17.483228680269146
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 7.358330282626004,
+   "val_rmse": 17.62973089629656
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 7.214712478503383,
+   "val_rmse": 16.688901985156104
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 6.586039374801571,
+   "val_rmse": 17.058884986758972
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 6.789738666803583,
+   "val_rmse": 16.957843637756394
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 5.971568282836081,
+   "val_rmse": 16.690982950789046
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 5.7884164734204715,
+   "val_rmse": 17.609635159545846
+  }
+ ],
+ "params": 103489,
+ "n_train_windows": 14862,
+ "n_val_windows": 3869,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 9.032883405685425
+}

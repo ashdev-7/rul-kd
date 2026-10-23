@@ -1,0 +1,45 @@
+FD001 GBT reused: {'learning_rate': 0.03, 'max_leaf_nodes': 15, 'l2': 0.1}  (best val 12.614, 12 trials)
+FD001 MLP reused: {'lr': 0.001, 'dropout': 0.1, 'wd': 0.001}  (best val 12.337, 12 trials)
+FD002 GBT reused: {'learning_rate': 0.03, 'max_leaf_nodes': 15, 'l2': 0.1}  (best val 15.456, 12 trials)
+FD002 MLP tuned: {'lr': 0.001, 'dropout': 0.1, 'wd': 0.0001}  (best val 15.594, 12 trials)
+FD001 GBT s0 val 12.614
+FD001 MLP s0 val 12.337
+FD001 GBT s1 val 13.804
+FD001 MLP s1 val 14.373
+FD001 GBT s2 val 13.417
+FD001 MLP s2 val 12.388
+FD001 GBT s3 val 13.623
+FD001 MLP s3 val 14.712
+FD001 GBT s4 val 12.119
+FD001 MLP s4 val 12.877
+FD001 GBT s5 val 13.475
+FD001 MLP s5 val 13.586
+FD001 GBT s6 val 12.594
+FD001 MLP s6 val 12.894
+FD001 GBT s7 val 12.877
+FD001 MLP s7 val 12.828
+FD001 GBT s8 val 13.660
+FD001 MLP s8 val 13.374
+FD001 GBT s9 val 15.381
+FD001 MLP s9 val 14.699
+FD002 GBT s0 val 15.456
+FD002 MLP s0 val 15.594
+FD002 GBT s1 val 14.779
+FD002 MLP s1 val 15.127
+FD002 GBT s2 val 15.123
+FD002 MLP s2 val 15.376
+FD002 GBT s3 val 14.676
+FD002 MLP s3 val 15.408
+FD002 GBT s4 val 14.651
+FD002 MLP s4 val 15.108
+FD002 GBT s5 val 14.793
+FD002 MLP s5 val 14.953
+FD002 GBT s6 val 16.415
+FD002 MLP s6 val 16.431
+FD002 GBT s7 val 15.473
+FD002 MLP s7 val 15.859
+FD002 GBT s8 val 16.784
+FD002 MLP s8 val 16.699
+FD002 GBT s9 val 16.011
+FD002 MLP s9 val 16.878
+wrote ../results\test_metrics_reference.csv 40 rows

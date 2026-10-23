@@ -1,0 +1,435 @@
+# Decision log — RUL knowledge-distillation study
+
+Append-only. Newest entries at the bottom. An entry is never edited after the day it is written; a changed decision gets a new entry that names the one it supersedes.
+
+Entry types: **D** = decision, **F** = finding, **A** = assumption awaiting confirmation.
+Fields: What / Why / How / Status.
+
+---
+
+## 2026-10-05
+
+### D-001 — The earlier attempt is archived, not continued
+- **What:** The code and results in `rul-kd\rul-kd` are frozen as "archived work". No number, plot or tuned setting from it will be reported.
+- **Why:** Review found the teacher worse than the student, the KD effect inside seed noise, hyperparameters chosen on the test set, GPU-only latency, FLOPs that omit attention, and two result files that do not match their run log.
+- **How:** Full read of all source, results, logs and git history; written up in `findings-archived-work.txt`.
+- **Status:** Done. Folder rename to "archived work" still pending (must be done outside a Claude session; the session locks the folder).
+
+### D-002 — Keep a dated decision log
+- **What:** This file. Every design choice, scope change, gate result and finding is appended with what, why and how.
+- **Why:** The archive's choices were undocumented and its results of mixed provenance; requested by Yash.
+- **How:** One entry per decision on the day it is made.
+- **Status:** Active.
+
+### F-001 — Archive: small models match large ones on C-MAPSS
+- **What:** In the archive's student sweep, FD001 test RMSE was flat (12.8–14.1) from 1,657 to 78,785 parameters; teachers of 103k–804k parameters were no better.
+- **Why it matters:** Suggests FD001–FD004 are data-limited, not capacity-limited, at these sizes. If so there is no gap for distillation to close.
+- **How obtained:** `tradeoff_sweep_all.csv` and pipeline logs; single seed per size, so indicative only.
+- **Status:** Unverified hypothesis; to be tested as RQ1 / gate G4.
+
+### F-002 — Archive: no measurable KD effect
+- **What:** KD vs no-KD differences were 0.1–0.8 RMSE against seed standard deviations of 0.3–0.9; KD won on two subsets and lost on two.
+- **How obtained:** 5 re-split runs per subset (earlier config) and 10-seed runs (final config, no no-KD arm).
+- **Status:** Indicative; protocol was flawed. To be tested as RQ2.
+
+### F-003 — Novelty gap #3 of the original proposal is closed
+- **What:** Cheng et al. 2025 (A-DDF) includes an experiment distilling a 2-layer Transformer into a pruned Transformer on C-MAPSS.
+- **Why it matters:** "First Transformer-to-Transformer KD for RUL" cannot be claimed.
+- **How obtained:** Springer full-text page, extracted by an automated summariser; the experiment's section title was quoted. Numbers are in a figure only. Not yet read by a human.
+- **Status:** Accepted as true for planning; hand verification queued.
+
+### F-004 — Published KD-for-RUL gains rest on an untuned student-alone baseline
+- **What:** KDnet-RUL, CAKD and A-DDF report student-alone FD001 RMSE of 15.40, 15.65 and 15.54 against teachers at 13.17–13.61. None tunes that baseline or reports variance; KDnet-RUL and CAKD disagree on it for the same architecture (FD002: 17.03 vs 15.88).
+- **Why it matters:** The archive's 9k student trained alone reached 12.9–13.7. The literature's KD gain may be a weak-baseline effect.
+- **How obtained:** KDnet-RUL and CAKD read in full from author PDFs; A-DDF via summariser.
+- **Caveat:** Protocols differ (cap 130 vs 125, min-max vs z-score, 9:1 vs 8:2 split), so the numbers are not directly comparable. Hypothesis only.
+- **Status:** Becomes hypothesis H1.
+
+### F-005 — Independent support that temperature KD does nothing for regression
+- **What:** Kurnianingsih et al. 2026 state that "temperature-scaled knowledge distillation is mathematically inert for regression tasks" and deploy a distilled, INT8 RUL model on an ESP32-S3.
+- **Why it matters:** Agrees with the archive's own observation about its loss; also means MCU deployment of a distilled RUL model is not novel.
+- **How obtained:** IEEE DataPort description only. Paper not read.
+- **Status:** Top of the reading queue.
+
+### D-003 — Reframe the paper as a question, not a pipeline
+- **What:** Working title "Does knowledge distillation help remaining-useful-life regression? A controlled, multi-seed re-evaluation with a boundary analysis". Research questions RQ1–RQ4 and hypotheses H1–H4 are in `problem-statement.md`.
+- **Why:** F-001 to F-005. A method/pipeline paper has no novelty left and a real chance of a null result; a question-framed study is publishable whichever way the result falls. Example of the intended kind of finding: "KD does not help RUL regression in data-limited regimes, and here is the boundary where it starts to."
+- **How:** Contribution is evidence: tuned baselines, 10 seeds, leakage-safe protocol, capacity and data-fraction sweeps, measured hardware.
+- **Status:** Provisional; depends on A-001.
+
+### A-001 — A negative or boundary result is acceptable as the main finding
+- **What:** Assumed that all authors accept a paper whose headline may be that KD does not help.
+- **Why:** Asked on 2026-10-05; not answered directly, but the boundary-result phrasing was adopted in the follow-up request.
+- **Status:** Awaiting explicit confirmation.
+
+### D-004 — Transformer-to-Transformer KD is one cell of the study, not the headline
+- **What:** LSTM/GRU, CNN and Transformer families are all included; published cross-family pairs are replicated.
+- **Why:** F-003 removes the "first" claim; the weak-baseline question (F-004) applies to every family, and replication of the published pairs is what makes a negative result credible.
+- **Status:** Active.
+
+### D-005 — Go/no-go gates fixed in advance
+- **What:** G1 novelty survives full reading; G2 protocol signed off; G3 harness reproduces a published number and is deterministic; G4 a capacity gap exists (large beats small by more than two seed standard deviations on validation); G5 KD gain exceeds seed noise; G6 hardware measurements repeat within 5%.
+- **Why:** The archive kept tuning until something looked good. Gates with written criteria stop that.
+- **How:** Defined in `plan-of-action.md`; each gate result will be logged here.
+- **Status:** Active. Thresholds are first proposals and can be revised before Phase 2 closes, with a log entry.
+
+### D-006 — Protocol rules adopted from the archive's failures
+- **What:** Test set used once; scalers and clustering fitted on training units only; one training function and one recipe for every model; student is the teacher's family at reduced size; at least 10 seeds per table row; target scaled; no dropout before the output layer; efficiency measured on real hardware; results written only by code with config and commit.
+- **Why:** Each rule maps to a specific fault in section 3–6 of the findings.
+- **Status:** To be formalised in `protocol.md` in Phase 2.
+
+### D-007 — Literature survey: pass 1 scope and honesty rule
+- **What:** About 45 sources located by web search; 3 read in full, about 12 via automated extraction, the rest abstract-level or from memory. Each is tagged [F]/[S]/[A]/[M] in `literature-survey.md`. Nothing below [F] may be cited in the paper.
+- **Why:** An "exhaustive" survey cannot be completed in one sitting; paywalls blocked several key papers; the archive's matrix had only 5 papers, 2 off-domain.
+- **How:** Reading queue of 11 items in survey section 10; forward-citation search still to do.
+- **Status:** Pass 1 done; pass 2 is Phase 1 of the plan.
+
+### D-008 — File locations
+- **What:** Working documents live in `C:\Users\YASH\OneDrive\Desktop\rul-kd\`: `findings-archived-work.txt`, `decision-log.md`, `problem-statement.md`, `literature-survey.md`, `plan-of-action.md`. New code will go in a new repository, not in the archive.
+- **Status:** Active.
+
+### F-006 — Correction to F-004: A-DDF's student-alone FD001 result is 13.94, not 15.54
+- **What:** Read from the PDF (Table 2), A-DDF reports teacher 13.48 / 14.43 / 14.38 / 16.22 and student alone 13.94 / 16.02 / 15.54 / 18.02 on FD001–FD004. F-004 quoted 15.54 (FD001) and a teacher at 13.61; the summariser had shifted a row. KDnet-RUL (15.40) and CAKD (15.65) are unchanged.
+- **Why it matters:** On FD001 a 20.7k BiGRU trained alone is within 0.46 RMSE of the 115k teacher in the paper's own table. This supports H1 on FD001 and limits the weak-baseline argument for A-DDF to FD002–FD004.
+- **How obtained:** Full-text PDF, method section to conclusion, 2026-10-05. Supersedes the A-DDF numbers in F-004 and in pass 1 of the survey.
+- **Status:** Verified [F].
+
+### F-007 — Direct competitors found in pass 2
+- **What:** (a) Kurnianingsih et al., ETASR 2026: KD + INT8 on ESP32-S3, FD001, 5 seeds; states temperature KD is inert for scalar regression and that KD cuts seed variance 3.5×. (b) LiteGKD, IJCIS 2026: graph KD with 5 seeds, standard deviations, a student-alone arm, Raspberry Pi 4B latency and energy, teacher-quality sweep. (c) Bakhtiyari et al., Machines 2026: pruning and INT8 of 28k–32k RUL models with x86/ARM latency. (d) A-DDF's Transformer-to-pruned-Transformer experiment confirmed by hand (Fig. 14, no numbers).
+- **Why it matters:** "No variance reported", "no microcontroller deployment" and "KD inert for regression" are no longer available as novelty claims. F-003 is now verified by hand; F-005 is confirmed as a published paper.
+- **How obtained:** OpenAlex forward-citation search on KDnet-RUL (133) and CAKD (47), keyword searches (755 records), arXiv API. (b) and (d) read in full; (a) and (c) abstract only because the publishers' bot checks blocked download.
+- **Status:** (a) and (c) must be read in full before Phase 2 closes.
+
+### D-009 — Gate G1 result: provisional pass
+- **What:** No screened paper combines an equally tuned student-alone baseline across families, replication of the published teacher–student pairs, a data-fraction / capacity / label-noise boundary analysis, paired tests, and N-CMAPSS. The study goes ahead.
+- **Why:** See `literature-survey.md` section 8.
+- **Conditions:** Pass becomes final only after Kurnianingsih 2026, the ICT Express review, Qi 2026 (N-CMAPSS) and Bakhtiyari 2026 are read in full. Paywalled papers (Ren 2023, Cao 2024, RESS 2024 and others) cannot be checked beyond their abstracts; this is a stated limitation.
+- **Status:** Provisional.
+
+### D-010 — Scope adjustments following G1
+- **What:** (1) H4 is reframed as replication and extension of Kurnianingsih's inertness claim, not a new claim. (2) A sub-question is added to RQ2: does KD reduce seed variance when it does not change the mean? (3) RQ4 hardware work is supporting evidence, not a headline contribution.
+- **Why:** F-007.
+- **Status:** Proposed; needs Yash's agreement before `problem-statement.md` moves to v0.2. Minimal edits marking these as proposed were made to v0.1 the same day.
+
+### D-011 — Literature files reorganised
+- **What:** `literature-survey.md` rewritten as v2 (pass 1 and pass 2 merged, errors corrected). New: `literature-matrix.csv` (25 core papers), `literature-pool.csv` (99 screened candidates), `papers/` (8 open-access PDFs). The archive's `Literature_Matrix.xlsx` is left untouched inside the archive and is superseded.
+- **Why:** Requested by Yash; pass 1 contained two wrong numbers and an unsourced figure (the "4,081-parameter CNN" on N-CMAPSS, withdrawn).
+- **Status:** Done.
+
+### D-012 — Resource constraints recorded
+- **What:** Compute is a Kaggle GPU with a weekly quota. No access to paywalled papers. The archive-folder rename is dropped as a task.
+- **Why:** Stated by Yash on 2026-10-05.
+- **How it affects the plan:** Phase 2 must include a GPU-hour budget before the experiment grid is fixed; runs must be resumable within Kaggle's session limit; only open-access or author-copy papers can reach [F]. Supersedes the pending rename in D-001.
+- **Status:** Active. Hardware for RQ4 is still unknown.
+
+### F-008 — Cross-check of the survey and the archive findings
+- **What:** Every number quoted from KDnet-RUL, CAKD, A-DDF, LiteGKD, TBiGNet and the Gupta audit was re-read from the source text, and the main archive findings from the committed CSVs and logs. Six errors found (E1–E6 in `verification-record.md`); all other checked numbers match.
+- **Most important correction:** output-only KD is near zero on FD001 in four papers (0.07–0.49), but papers report up to 1.07 on FD003 and 1.35–1.61 on FD002/FD004. "KD does nothing" is supported for FD001 only.
+- **Also:** TBiGNet's "best of 10 runs" could not be found in its full text; A-DDF states neither its RUL cap nor its run count anywhere; a leakage-safe short-budget LSTM in Gupta's audit scores 15.97 on FD001, well above the published band.
+- **How obtained:** `pdftotext` in reading order for tables; recomputed row averages to confirm column alignment; archive files re-read. Nothing executed.
+- **Status:** Done. Unchecked items are listed in `verification-record.md` §3.
+
+### D-013 — Problem statement v0.2 adopted
+- **What:** `problem-statement.md` rewritten. Applies D-010 (inertness as replication, now H5; variance question, now RQ2b; RQ4 as supporting). Adds H3 and RQ3d: on FD002/FD004 the published output-only gains shrink to seed noise under a tuned, leakage-safe baseline. H1 and H2 are restricted to FD001/FD003.
+- **Why:** F-008. The v0.1 hypotheses treated all four subsets alike, which the per-subset numbers do not support. A plan needs a fixed scope, so D-010 is applied instead of left pending.
+- **Status:** Active; reversible if Yash or a co-author objects. Supersedes D-003's reference to H1–H4 and the "proposed" status of D-010.
+
+### D-014 — Plan of action v1.0 adopted
+- **What:** `plan-of-action.md` rewritten as seven stages with gates G1–G6, a protocol-defaults table with a source for each default, a Kaggle-oriented harness design (manifest of runs, one result file per run, resumable), a priority order inside the distillation stage, and a compute budget of about 3,200 runs / 215 GPU-hours / 7 quota-weeks.
+- **Why:** v0.1 predated the survey, the cross-check and the compute constraint.
+- **Changed gate:** G3 now requires exact weight counts for the rebuilt KDnet-RUL pair (114,753 and 8,949) and reproduction of that paper's teacher under its own protocol. Reproducing the student-alone number is deliberately not required, because a different value there is a result.
+- **Caveat:** the budget rests on two unconfirmed assumptions (30 GPU-hours per week; about 4 minutes per run). Both are replaced by measurements at G3.
+- **Status:** Active. Supersedes the gate wording in D-005 for G3.
+
+### D-015 — Document set after cleanup
+- **What:** Current: `problem-statement.md` v0.2, `plan-of-action.md` v1.0, `literature-survey.md` v2, `literature-matrix.csv`, `literature-pool.csv`, `verification-record.md`, `findings-archived-work.txt`, `decision-log.md`, `notes-for-selff.md`, `papers/`. The v0.1 texts of the first two were overwritten, not kept. `rul-kd-archived/` was not modified.
+- **Status:** Done.
+
+### F-009 — Full-text review of 45 sources: what it established
+- **What:** Every source that could be obtained was read in full (or in main text, with the unread parts named) and reviewed in `literature-review/`: 5 on distillation for RUL, 5 on small models and deployment, 6 on protocol and benchmarks, 7 RUL predictors, 8 on distillation for regression (3 methods, 4 theory, 1 data-free), 7 on when distillation works, 4 feature/relation methods, 3 on time series. Conclusions are in `literature-review/00-synthesis.md`.
+- **Main findings:**
+  1. No source contains an equal-budget student-alone comparison for RUL with paired seeds, a teacher-free control and a boundary analysis.
+  2. Output distillation of a scalar with a squared loss is label blending: exact identity; proved for linear models (Pareek 2024; Dang 2026); negative in three regression-KD method papers.
+  3. Ridge theory places the boundary at the tuned baseline: strict gain over a mis-regularised model, none to first order at the optimal penalty.
+  4. Conditions under which a teacher helped elsewhere: fewer labels for the student than the teacher, teacher queried on unlabeled or synthetic inputs, noisy labels, or a student too small to fit the labels.
+  5. A tuned MLP (12.73) and LSTM (13.23) on FD001 under validation selection are at or below the published KD teachers (13.17), in one single-seed outside study.
+  6. Seed sd on C-MAPSS is 0.2–0.7 RMSE in the papers that report it.
+  7. KDnet-RUL's own same-architecture self-distillation reaches 14.52 on FD001 without the LSTM teacher (student alone 15.40; full method 13.68).
+  8. The only teacher with a large, protocol-clean margin is a frozen Chronos-2 with an adapter (about 10–11 RMSE, engine-level validation, 10 seeds); its authors name distillation as future work.
+- **Why it matters:** Replaces abstract-level statements in survey v2 with full-text evidence, and gives H3 and H5 a mechanism and tests that can discriminate between explanations.
+- **Limits:** appendices of the general-KD and theory papers not read; about 12 paywalled papers at abstract level; 8 open-access items not obtained.
+- **Status:** Done for everything obtainable.
+
+### F-010 — TBiGNet best-of-ten confirmed; earlier "not found" withdrawn
+- **What:** TBiGNet §4.2 states that each subset is trained 10 times and the best result is kept. F-008 said this could not be found; that was an error of mine (keyword search with the wrong phrasing).
+- **Effect:** TBiGNet's 12.53 on FD001 is a best-of-ten figure and cannot be used as a mean. Survey v3 and matrix row L15 corrected; `verification-record.md` E5.
+- **Status:** Done.
+
+### D-016 — Structure and honesty rule for the in-depth review
+- **What:** One review per source in `literature-review/`, in eight parts (files `01`–`08`, with letter suffixes), each with the same headings: problem, method, protocol, results, critical points, what carries over. The first line of each review states exactly which sections were read. `00-synthesis.md` holds the cross-paper conclusions. `literature-survey.md` (now v3) stays as the map of the field and points to the reviews.
+- **Why:** Yash required a full, critical review before any further step; abstract-level entries are not a basis for a protocol. A stated read level per review prevents a partial read being cited as a full one.
+- **Status:** Active.
+
+### D-017 — Plan of action v1.1: additions from the review
+- **What:** (1) Teacher-free controls (same-architecture self-distillation; ensemble-of-students teacher) are required before any positive claim. (2) New regularisation-sweep diagnostic. (3) New weight diagnostic with α outside [0, 1]. (4) Function matching on synthetic windows becomes a named arm. (5) Data-fraction sweep gets a second, privileged-teacher design. (6) Equal-total-compute rule when the teacher is trained only to distil. (7) Errors reported by RUL band. (8) Capacity sweep designed for an inverted U, with three teacher quality levels. (9) Optional extension cell with a frozen foundation-model teacher.
+- **Why:** F-009 items 2–4, 7 and 8. Items (2) and (3) test the regularisation explanation directly; without them a null result is unexplained and a positive result is ambiguous.
+- **Cost:** about 680 more runs; total about 3,900 runs, 260 GPU-hours, 8.7 quota-weeks under the same unconfirmed assumptions as D-014.
+- **Status:** Active; supersedes the Stage 1 and Stage 5 text of D-014. Hypotheses in `problem-statement.md` v0.2 are unchanged; the synthesis §6.1 records how each stands.
+
+### D-018 — Gate G1 after the full review
+- **What:** G1 is a pass on all 45 sources read and remains provisional on two that could not be obtained: Kurnianingsih et al. (ETASR 2026) and the ICT Express review of KD in predictive maintenance.
+- **Why not final:** from its abstract the first covers FD001, one family and the temperature-inertness argument; that would support F-009 item 2 and not pre-empt the study, but an abstract is not enough to close a gate.
+- **Next:** Yash downloads the two papers; Stage 2 (protocol) proceeds in parallel since nothing in it depends on them.
+- **Status:** Open. Supersedes D-009.
+
+### F-011 — The last nine papers: what they established
+- **What:** The nine sources that could not be downloaded automatically were supplied by Yash and read (reviews 1.6–1.10, 2.6, 2.7, 3.7; TBiGNet's PDF re-checked). Total reviewed: 53.
+- **Findings:**
+  1. **Kurnianingsih et al. (ETASR 2026)** compare six regression-appropriate distillation variants with a scratch-trained identical student over five seeds on FD001: student alone 15.78 ± 0.41, best variant 15.61 ± 0.27, all confidence intervals on the gain include zero. Temperature cancels algebraically and numerically. The teacher is at 15.41 ± 0.32 (a gap of 0.37) and a GRU in the same table is at 14.26. Feature distillation lowers the seed sd from 0.41 to 0.12. No validation split is described.
+  2. **Reinforced KD (IEEE TAI 2024)** uses the KDnet-RUL/CAKD pair and prints a third student-alone score: 14.64 / 16.15 / 15.34 / 17.38 (against 15.40 / 17.03 / 15.68 / 17.08 and 15.65 / 15.88 / 15.97 / 17.39). Standard KD gains 0.82 on FD001 (0.07 and 0.21 before). Its attention-transfer row is 13.91 / 15.38 / 14.75 / 17.02 against CAKD's 13.48 / 14.43 / 13.23 / 16.03; its PKT row is identical to CAKD's. Runs not stated; validation batches are used in the training reward; twenty teachers are trained for one student.
+  3. **Xu's NTU thesis** does not contain KDnet-RUL or CAKD. Its one new C-MAPSS table (three seeds, proposed method only) has a seed-42 row equal to the journal table, so the journal figures are single runs.
+  4. **The ICT Express systematic review** (48 studies, 9 on RUL) records no runs, variance or student-alone baselines, judges methods against the teacher, and asks for standardised evaluation as future work. Six of its seven authors are authors of A-DDF. It lists no RUL paper our search missed.
+  5. **Bakhtiyari et al.**: single seed, pruning level chosen on the test set, baseline errors of 18–31, the same model scoring up to 2.2 RMSE apart on two machines. Solid part: unstructured pruning and dynamic INT8 both increased CPU latency.
+  6. **Qi et al.** (N-CMAPSS): output matching only; no sizes, no student-alone number, no runs.
+  7. **Kumar et al.**: not a C-MAPSS paper.
+  8. **N-CMAPSS dataset paper**: C-MAPSS's maintainers state that fault onset there "cannot be predicted; only the evolution of the fault can"; N-CMAPSS marks onset with a health-state flag; DS02 has six training and three test units.
+- **Status:** Done. Evidence in `literature-review/`, checks in `verification-record.md` §6.
+
+### D-019 — Gate G1 closed: pass, final
+- **What:** The study goes ahead. The positioning changes from "nobody has checked" to "a controlled re-evaluation of conflicting published results, with the controls and the boundary analysis neither side ran".
+- **Why:** F-011 items 1–4. One paper has published a null in one cell where no other result was possible; the positive results have unstable baselines and single runs; nobody has tested a pair with a gap under seeds and a twin, run a teacher-free control beside a headline, replicated the published pairs, or mapped the boundary.
+- **Given up:** claiming the temperature cancellation, the first seed-level twin comparison, or the first microcontroller measurement as ours.
+- **Alternatives considered:** (a) stop, on the ground that the null is published — rejected because the published null does not cover any case with a gap and contradicts three papers that are still cited as positive; (b) keep the original framing and cite Kurnianingsih in passing — rejected as misleading to a reviewer who knows that paper; (c) drop FD001 as already done — rejected because FD001 is where the replication of both sides is cheapest and most comparable; (d) pivot to distilling a foundation model — kept as an optional extension, not the main study, because it would abandon the re-evaluation the evidence supports.
+- **Residual risk:** Ren 2023, Cao 2024 and Zheng 2025 are unread (paywalled).
+- **Status:** Final. Supersedes D-018 and D-009.
+
+### D-020 — Problem statement v0.3
+- **What:** Motivation rewritten around F-011 items 1–2; H5 restated as replication and extension; H6 (variance, with a teacher-free comparison) added; RQ2b sharpened; methods list extended with PKT, binned-response distillation, function matching and the teacher-free controls. Research questions and scope unchanged.
+- **Why:** The v0.2 motivation cited two baseline numbers and described Kurnianingsih from an abstract.
+- **Status:** Active. Supersedes D-013.
+
+### D-021 — Plan of action v1.2
+- **What:** Stage 1 closed. Added: replication arm for the three-paper pair under both protocols; variance as a pre-registered outcome with a test on variances; a matched temperature control; pruning-with-fine-tuning as a third arm in the regularisation sweep; two harness tests (no validation-derived quantity in any training loss; equal total epochs between compared arms); deployment arms to use structured pruning and quantisation-aware training, measured on the target.
+- **Cost:** about 300 more runs; total about 4,200 runs, 280 GPU-hours, 9.3 quota-weeks, still on the two unconfirmed assumptions of D-014.
+- **Status:** Active. Supersedes the Stage 1 and Stage 5 text of D-017.
+
+### D-022 — Working directory after clean-up
+- **What:** `literature-review/` now has ten files: the synthesis, one file per part (1–8), and part 9 (search method and unread sources). The twenty-one split review files were merged into eight; `literature-survey.md` was folded into the synthesis and part 9 and deleted; `papers/` was deleted after its eight files were confirmed identical to copies in `past-papers/`; the nine supplied PDFs were renamed to the section-number scheme.
+- **Current set:** `problem-statement.md` v0.3, `plan-of-action.md` v1.2, `literature-review/` (10 files), `literature-matrix.csv` (40 rows), `literature-pool.csv` (99 rows), `past-papers/` (53 PDFs + README), `verification-record.md`, `findings-archived-work.txt`, `decision-log.md`, `notes-for-selff.md`, `rul-kd-archived/` (untouched).
+- **Not touched:** five non-paper files in `past-papers/` ("Monopoly — Nowhere Else to Go"), which are Yash's.
+- **Status:** Done. Supersedes D-015 and the file layout in D-016.
+
+### F-012 — The final in-depth pass: what it established
+- **What:** All 54 sources re-read in full and every review rewritten to one template (citation; what was read; aim; method in detail; protocol table; results tables; authors' conclusions; numbered critical assessment; consequences for our study). Ren et al. 2023 added as review 1.11. About 99,500 words in parts 1–8.
+- **Findings:**
+  1. **Teacher-free arms in the published RUL tables recover much of the gain.** KDnet-RUL: learning-during-teaching alone 14.52 / 15.65 / 15.05 / 17.24 and born-again 15.13 / 15.05 / 14.86 / 16.15, against a student alone at 15.40 / 17.03 / 15.68 / 17.08 and a full method at 13.68 / 14.47 / 12.95 / 15.96. CAKD: mutual learning 14.92 / 15.26 / 14.54 / 16.44, better than standard distillation from the LSTM (15.44 / 15.57 / 14.90 / 16.85). MDER: previous-mini-batch self-distillation 12.51 / 15.73 / 10.95 / 16.59 against a student alone at 14.37 / 16.80 / 11.57 / 17.71, better than every single-teacher method and, on FD001, than the teacher average (13.16); full method 11.65 / 14.21 / 10.17 / 15.10. No paper comments on this.
+  2. **The only multi-seed table from the founding group removes the newest method's lead.** Thesis Table 4.5: 13.07 / 13.04 / 12.96 (FD001), 14.22 / 14.16 / 14.37 (FD002), 12.82 / 12.69 / 13.07 (FD003), 15.71 / 15.79 / 16.09 (FD004). CAKD's row in the same table is 13.41 / 14.23 / 12.95 / 15.85.
+  3. **The KDnet-RUL teacher is under-specified:** 114,753 weights are reproduced only by a bidirectional five-layer LSTM with a 64 → 32 → 1 regressor (our arithmetic).
+  4. **Capacity does not limit small models on C-MAPSS in the evidence available.** THGNN (10,458 parameters, no teacher) 13.15 / 13.84 / 12.61 / 14.65 beats the row with the KDnet-RUL teacher's parameter count (13.54 / 14.04 / 13.01 / 15.53); XGBoost 11.57 / 12.80 / 11.92 / 14.58 and an MLP 12.73 / 13.09 / 12.06 / 14.60 under one tuning budget; a plain LSTM at 12.42 / 14.06 / 12.68 / 14.42 over 30 runs, with attention worth about 1 RMSE and nothing on FD004.
+  5. **Per-condition normalisation is worth 4.39 (FD002) and 7.40 (FD004) RMSE** in 90 of 90 matched cells, more than any distillation or architecture effect claimed on those subsets.
+  6. **Theory:** same-data distillation in ridge regression helps if and only if the teacher is off its optimal penalty; the optimal mixing weight follows a sign rule and was outside [0, 1] in every real-data case with a gain; a strong teacher provably helps only with many more transfer inputs than labels, single-pass training and no blind spots.
+  7. **Every feature- and relation-level method has a teacher-free twin**, and three of the four original papers contain its outline; for regression, labels alone supply a relational target.
+  8. **Tables that cannot be taken at face value:** LiteGKD (MAE/RMSE = 0.780 in all forty cells); CAKD (FD004 baseline rows identical to KDnet-RUL's); MDER (settings tuned on test RMSE); the systematic review (four misdescriptions of the RUL papers).
+  9. **Two earlier claims withdrawn:** TBiGNet and Zhou et al. as evidence that very small models suffice.
+- **Not obtained:** Cao et al. 2024 (IEEE IoT Journal). The file added in its place was Ren et al. 2023.
+- **Status:** Done. Evidence in `literature-review/` (synthesis v3), checks in `verification-record.md` §7.
+
+### D-023 — The teacher-free comparison becomes a headline question; H7 and H8 added
+- **What:** `problem-statement.md` goes to v0.4. New sub-question RQ2c (what share of any gain is reached without a larger teacher), new hypothesis H7 (the best teacher-free arm recovers most of the teacher-based gain on a tuned student), new hypothesis H8 (relation-level transfer gains more over its label-derived twin on FD003/FD004 than on FD001/FD002). The motivation gains a sixth weakness.
+- **Why:** F-012 item 1 and item 7. Until this pass the teacher-free arm was a control that "nobody ran"; it is in fact printed in three papers, uninterpreted, and in one it is the best single-source method. That changes it from a safeguard to a result worth stating in the abstract.
+- **Alternatives considered:** (a) keep it as a control only — rejected: the published rows make it the most likely place for a clear, reportable finding, positive or negative; (b) make it the whole paper — rejected: without the tuned twin and the boundary axes, a teacher-free arm matching a teacher-based one could still be two regularisers on an untuned baseline; (c) add the adversarial and reinforcement-learned methods to compare against — still deferred (cost), since their own tables contain the cheap rows that decide the question first.
+- **Risk:** Cao et al. 2024 may contain a controlled teacher-free comparison. Its abstract and the review's summary do not suggest one. The paper will say it was not read unless it is obtained.
+- **Status:** Active. Supersedes D-020.
+
+### D-024 — Plan of action v1.3
+- **What:** (1) Five teacher-free arms on two pairs, all subsets, ten seeds (tier A). (2) A label-derived twin for each of nine teacher-using losses on FD001 and FD003, the two relational twins on all four subsets (tier B). (3) A fixed list of diagnostics logged for every run at no extra training cost. (4) Four boundary axes on FD001/FD002: teacher quality as a continuous moderator, schedule control, transfer-set amount, label-noise dose (tier B). (5) Gate G3 reworded as a band with the cause of any miss recorded, plus a baseline sanity rule; gate G4 labels "no-gap pairs". (6) Protocol rules: both capped and uncapped test RMSE; no refit on training + validation; MSE baseline; batch composition; a statement of what the seed controls and a student-only re-seeding analysis. (7) A gradient-boosted tree, an MLP and a cycle-index control in Stage 4. (8) Three pre-specified analyses: teacher-free share, a planned contrast for the size sweep, a subset contrast for relational arms. (9) Follow-ups recorded as tier C, not costed.
+- **Cost:** about 890 more runs; total about 5,100 runs, 340 GPU-hours, 11.3 quota-weeks at the 4-minute figure, which is an upper estimate for small-student runs and still rests on the two unconfirmed assumptions of D-014. Timeline 17 weeks (was 15).
+- **Cut order if quota is short:** tier B (transfer-set amounts, noise doses, negatively correlated pool, non-relational twins on FD003), then Stage 5 items 6, 5, 4. Tier A and the seed count last.
+- **Alternatives considered:** (a) run every twin on all four subsets — rejected: +360 runs for arms whose prediction differs by subset only for the relational pair; (b) drop the twins and keep only the five teacher-free arms — rejected: the twins are what separate "the teacher's content matters" from "the loss shape regularises", method by method; (c) keep G3 as equality with the published number — rejected after review 3.3, where an honest re-run of a published model was 0.9–2.1 worse.
+- **Status:** Active. Supersedes D-021.
+
+### D-025 — Decisions on evaluation recorded during the pass
+- **No refit.** Models are evaluated at the validation-selected checkpoint without refitting on training + validation engines. Refitting gains 0.2–1.1 RMSE on FD002/FD004 (review 3.1) but would require refitting teachers too. Every arm is treated alike; absolute numbers are slightly conservative.
+- **Both test conventions.** RMSE against capped and against uncapped test labels in every results table.
+- **Score is secondary.** The NASA score ranges over 25% across three seeds at near-constant RMSE (review 1.8) and has coefficients of variation of 22–72% (review 2.2). Reported with intervals; no conclusion rests on it.
+- **Primary sources only.** No figure in our tables comes from a review or from another paper's comparison row.
+- **N-CMAPSS stays optional and last,** with inputs W + X_s, the `hs`-based label, unit-level splits, DS02, and per-flight scoring; six training units cannot carry a boundary analysis.
+- **Status:** Active.
+
+### D-026 — Working directory after the final pass
+- **Current set:** `problem-statement.md` v0.4, `plan-of-action.md` v1.3, `literature-review/` (10 files; synthesis v3; parts 1–8 rewritten; part 9 updated), `literature-matrix.csv` (40 rows; rows L01, L02, L06, L08, L40 updated), `literature-pool.csv` (99 rows), `past-papers/` (54 PDFs + README), `verification-record.md` (§7 added), `findings-archived-work.txt`, `decision-log.md`, `notes-for-selff.md`, `rul-kd-archived/` (untouched).
+- **Removed:** `literature-review/01x-in-depth-rewrite-IN-PROGRESS.md`, after its content was merged into part 1.
+- **Noted:** the five non-paper files recorded in D-022 are no longer in `past-papers/`; they were not removed by this work.
+- **Status:** Done. Supersedes D-022.
+
+## 2026-10-22
+
+Note on this date block: the capstone decisions of 2026-10-06 (working log N-036 to N-042) were recorded only in `notes-for-selff.md` at the time and never entered here. D-027 to D-030 enter them now, dated today, without changing their content; the working-log entries remain the primary record of that day.
+
+### D-027 — Capstone scope replaces the full study for the deadline (from N-036 to N-038)
+- **What:** The work delivered is the capstone "Optimized Transformer-Based RUL Prediction via Knowledge Distillation": one Transformer teacher and four Transformer students (compression levels of 5.6×, 19.8×, 34.6× and 105×), FD001 and FD002 only, reported as RMSE, NASA score, parameters, file size, FLOPs and CPU inference time. Each student is trained alone (tuned with the same effort), with output distillation, with output-plus-attention distillation, and once without a teacher (size B).
+- **Why:** Yash's deadline (one week, later 72 hours from 2026-10-21) and the 30 GPU-hour weekly quota rule out plan v1.3 (about 5,100 runs, 340 GPU-hours, 17 weeks). The registered title fixes the model family and the trade-off deliverable. The tuned student-alone column is kept because the literature review found its absence to be the main weakness of published RUL distillation work (F-009, F-012).
+- **Alternatives considered:** the LSTM → CNN pair as anchor to published numbers (dropped: outside the title); FD004 instead of FD002 (Yash fixed FD001 and FD002); reporting distilled students only (rejected: cannot show what distillation contributed).
+- **Status:** Active. Supersedes D-024 for the capstone; `plan-of-action.md` v1.3 and `problem-statement.md` v0.4 remain the description of the full study and are not edited.
+
+### D-028 — `training-protocol.md` fixes every experimental choice before any run (from N-039, N-040)
+- **What:** Protocol v1.0 written 2026-10-06; it is the single source for data handling, models, losses, optimisation, tuning, final runs, test evaluation, cost measures, gates, budget rules and the wording of conclusions, with the expected results written down before any run (§15).
+- **Why:** Pre-specification is what makes a negative or null result credible, and it removes the test-set selection the archived work suffered from (D-001).
+- **Status:** Active. Changes only through dated rows in its §16.
+
+### D-029 — Wider tuning grid for every model (protocol v1.1; from N-042)
+- **What:** Step 1a of tuning is learning rate {1e-3, 3e-4, 1e-4} × dropout {0, 0.1, 0.3} for every model (was 2 × 2); the training error of the kept model with dropout off is recorded for every run.
+- **Why:** A CPU check (not a result) showed the 103k teacher over-fitting by epoch 4 at learning rate 1e-3 without dropout, as in the archive. A gentler setting is offered to every model alike, so the teacher gets a fair chance without breaking "one recipe for all".
+- **Alternatives considered:** dropout ≥ 0.4 (masked the problem in the archive); teacher-only remedies (break equal treatment); smaller teacher (if the 103k model cannot beat the students after fair tuning, that is itself the finding); teacher ensemble (held for review after tuning).
+- **Status:** Active.
+
+### D-030 — Code written fresh, nothing taken from the archive (from N-041)
+- **What:** `code/rulkd/` implements the protocol; 16 unit tests (protocol §12) pass. One notebook carries the code to Kaggle.
+- **Status:** Done.
+
+### D-031 — Run the protocol on Kaggle under Yash's account, private kernels (N-044)
+- **What:** Kernels are pushed with the Kaggle command-line tool (version 2.2.4, account `ashdev07`), private, internet off, T4 GPU, dataset `behrad3d/nasa-cmaps`. Every session is limited to 11 hours of new runs (`--max-hours 11`) under Kaggle's 12-hour limit; later sessions restore earlier results and skip finished runs.
+- **Why:** Yash approved on 2026-10-21 ("go ahead for the work"). The local CPU is too slow (about 23 s per teacher epoch).
+- **Status:** Active.
+
+### D-032 — Harness additions before any tuning run (N-045)
+- **What:** Timing stage, time guard, GPU-side loss summation, notebook builder that writes a kernel folder; fix for an empty `%%writefile` cell. No protocol rule changed; recorded in protocol §16.
+- **Status:** Done.
+
+### F-013 — Timing on the Kaggle GPU (N-046)
+- **What:** Tesla T4, torch 2.11.0+cu128. Seed-0 runs at learning rate 1e-3, dropout 0, weight decay 1e-4: FD001 teacher validation 14.829 (epoch 4 of 14, 10 s), student D 13.632 (41 of 51, 13 s); FD002 teacher 18.305 (3 of 13, 19 s), student D 15.675 (29 of 39, 25 s). Projected 1.4 GPU-hours for five seeds, at most 4.0 h.
+- **Note:** at this one setting the 985-weight student beats the teacher on validation on both subsets. Not a result; tuning decides.
+- **Status:** Recorded.
+
+### D-033 — Ten seeds (protocol §13 rule applied)
+- **What:** Final runs use seeds 0–9.
+- **Why:** The pre-set rule: projected ≤ 12 GPU-hours for five seeds → extend to ten.
+- **Status:** Active. Running as kernel `ashdev07/rulkd-grid-1`.
+
+### D-034 — Test evaluation in a separate step after the validation results are checked
+- **What:** The grid kernel does not open the test files. Evaluation (§9), cost measurement (§10) and the report (§14) run afterwards, once.
+- **Why:** Leaves room to check the sanity gate and the teacher's validation gap before anything sees the test set. Any amendment prompted by validation results is recorded here before the test evaluation, never after.
+- **Status:** Active.
+
+### F-014 — Grid complete; on validation the tuned 103k teacher is worse than every student (N-049)
+- **What:** 280/280 final runs, ten seeds, all on GPU, sanity gate passed (14.06 / 17.70). Ten-seed validation means: FD001 T 15.67, students 13.98–15.01; FD002 T 18.28, students 15.67–17.34; smaller is better almost monotonically. All 12 teacher tuning trials sit at 14.06–15.12 / 17.70–18.52 with best epochs 3–16, so the gap is not a tuning artifact. Weight decay ≤ 1e-2 had no effect (≤ 0.01 RMSE) at these learning rates and run lengths. Distillation effects on validation are −0.84 to +0.15; where they are clearly negative (FD001, B–D), the teacher-free `self` arm matches them (−0.95 at B).
+- **Status:** Recorded. Validation only; no test file opened.
+
+### D-035 — Amendment A (protocol v1.2): ensemble teachers and fewer-engine students, chosen from the literature
+- **What:** Two conditions added before any test file is opened: A1, an ensemble of five large teachers (`ET`) and, as its teacher-free counterpart, an ensemble of five students of the student's own size (`ES`); A2, students trained on 25% and 50% of the training engines with the full-data teacher. Full specification in `training-protocol.md` §17, with expected results written before any run (§17.4).
+- **Why:** F-014: the tuned teacher is worse than every student on validation, so the main grid can only conclude "nothing to distil", which is what review 1.6 (Kurnianingsih et al.) concluded and what our review criticised as a test with no gap. Yash asked to check how earlier work handled a similar problem and act accordingly. The reviews' answer is that distillation helps when the teacher has something the student lacks: (a) an ensemble — Hinton et al.'s speech result compresses a ten-model ensemble into one member (review 6.5); uniform teacher averaging carries most of the gain in RUL multi-teacher work (reviews 1.7, 1.11); averaging six runs improves C-MAPSS RMSE by 0.1–3.8 (review 3.3); (b) more data than the student — soft targets rescued a model trained on 3% of the data (review 6.5); with matched resources distillation is a low-data technique (review 6.7). Each comes with its matched teacher-free control (reviews 6.2, 6.5; plan v1.3 tier A).
+- **Remedies considered and not adopted:**
+  - *Early-stopped teacher* (review 6.2) — already the case: the kept teacher is its best-validation epoch (3–5).
+  - *Teacher assistant* (review 6.4) — reported on best-of-120 test figures and contradicted under five-seed evaluation (review 6.2).
+  - *Function matching with long schedules and mixup* (review 6.3) — its success depended on a teacher pre-trained on outside data; ours has none; long schedules exceed the deadline.
+  - *Teacher-bounded and attentive-imitation losses* (reviews 5.1, 5.2) — designed for imperfect teachers, but when the teacher is worse they reduce to label-loss weighting and transfer nothing.
+  - *Re-tuning the teacher with a wider grid or a different architecture* — the 12-trial grid already spans a 10× learning-rate range and dropout 0–0.3 with no setting below 14.06 / 17.70; a new architecture would change the capstone's design after seeing results. The weak weight-decay range (F-014) is reported as a limitation instead.
+  - *Choosing the best-validating model as teacher regardless of size* (synthesis §5, plan rule) — for the capstone the teacher must be the larger model; the ensembles test teacher quality without breaking that.
+- **Safeguards:** decided on validation results only; written before any amendment run; settings frozen, nothing tuned; the single test evaluation waits until every run exists and covers all conditions at once.
+- **Cost:** about 1,200 runs, estimated 6–10 GPU-hours of the 27 remaining this week.
+- **Status:** Active.
+
+### D-036 — Amendment A launched as kernel `ashdev07/rulkd-amend-1`
+- **What:** Code for §17 written and tested (21 unit tests pass; all 438 existing run names unchanged; dry run against the real results: 1,300 runs planned, 100 already done as main-grid runs, 1,200 to run, as §17.3 states). Pushed as a private T4 kernel with `rulkd-grid-1`'s output attached, ten seeds, `--max-hours 11`.
+- **Status:** Running.
+
+## 2026-10-23
+
+### F-015 — Amendment A complete; validation results (recorded before any test file is opened)
+- **What:** 1,200/1,200 amendment runs, ten seeds, T4 GPU, 7.1 h. Ten-seed validation RMSE, paired by seed (negative = better):
+  - *Ensembles help every model:* `ET` − `T` −1.18 (FD001, 10/10 seeds), −0.95 (FD002, 9/10); `ES_m` − `m alone` −0.67 to −1.12 (FD001), −0.47 to −0.75 (FD002), 9–10/10 seeds.
+  - *The ensemble teacher is still not better than the small students:* `ET` 14.49 vs D alone 13.98 (FD001); 17.33 vs B/C/D alone 15.67–16.59 (FD002). The best models of the study are the student ensembles: `ES_D` 13.16 (FD001), 15.21 (FD002).
+  - *Distilling from ensembles:* FD001 −0.19 to −1.13 (attention arm −0.57 to −1.13); FD002 +0.19 to −0.43. The teacher-free `ES` teacher gives as much as or more than `ET` in 12 of 16 student × arm cells (FD001 5 of 8, FD002 7 of 8).
+  - *Fewer engines:* at 25% of the engines the student alone is 3.9–7.3 worse than at 100%; the full-data teacher is 2.1–6.2 better than it; `kd_attn` gains −1.6 to −3.3, `kd_out` −0.34 to −2.58. At 50%: `kd_attn` −0.87 to −3.0, `kd_out` −0.53 to −0.80.
+  - *Against §17.4 expectations:* direction right everywhere; magnitudes larger than expected for the data-scarcity loss (+3.9 to +7.3 against +1 to +3) and for distillation gains under scarcity; `ET` vs D on FD001 +0.51 (expected within ±0.5).
+- **Caveat:** validation numbers select checkpoints for every arm alike, and α/β were tuned on full-data validation; conclusions rest on the test set.
+- **Status:** Recorded. No test file opened. Report: `results/amend_validation_report.txt`; per-run table `results/amend_validation_runs.csv`.
+
+### D-037 — Proceed to the single test evaluation; no further amendment
+- **What:** Run `evaluate_test.py` once on all 1,180 rows (main + Amendment A), then `costs.py` on this laptop's CPU, then `report.py`.
+- **Why:** Every pre-registered run exists (verification §8.7), the frozen settings check passes, and F-015 raises no reason to change the protocol: the results are interpretable as they stand (ensembles and data scarcity behave as the literature predicts in direction). A further amendment chosen after seeing F-015 would be a forking path.
+- **Not done:** a third condition (e.g. ensemble teacher with fewer engines), re-tuning α/β per fraction. Both are listed as future work in the paper.
+- **Status:** Active.
+
+### D-038 — Authorship and openness
+- **What:** Author list: Yash alone (affiliation to be supplied). Venue: undecided, so the paper stays format-neutral. Code, protocol, logs, per-run results and model weights will be public on Yash's GitHub; reviewed PDFs (copyright), the archived attempt and raw Kaggle downloads stay out (`.gitignore`); C-MAPSS is not redistributed.
+- **Why:** Yash's instruction of 2026-10-23. Publishing the logs and protocol is what makes the pre-registration checkable.
+- **Status:** Active. Repository not yet created or pushed (needs Yash's GitHub account and their go-ahead for the push).
+
+### D-039 — Reference rows added after the main test evaluation: a gradient-boosted tree and an MLP
+- **What:** `code/rulkd/reference.py`. Same data, splits, scaling, windows, labels and ten seeds as the main study. GBT: scikit-learn `HistGradientBoostingRegressor` on 56 window features (per sensor: last value, mean, sd, least-squares slope); boosting rounds (≤ 500) chosen on the validation split. MLP: flattened window (420) → 64 → 64 → 1, ReLU, dropout, 31,169 weights; trained with exactly the Transformer loop's optimiser, batch, warm-up, clipping, epoch cap and early stopping. Tuning on seed 0's validation split, 12 trials each in the shape of protocol §6 (3 × 3 grid — GBT learning rate {0.03, 0.1, 0.3} × leaves {15, 31, 63}; MLP lr {1e-3, 3e-4, 1e-4} × dropout {0, 0.1, 0.3} — then the regulariser at the best cell: GBT L2 {0, 0.1, 1, 10}, MLP weight decay {0, 1e-4, 1e-3, 1e-2}). Test set read once, into a separate file `results/test_metrics_reference.csv`.
+- **Why:** plan-of-action v1.3 (Stage 6, item 0) committed to these two rows; the capstone protocol had left them out. After the test evaluation, FD001 RMSE of every Transformer (15.1–17.4) is about 3 above the honest-protocol references in review 3.5 (XGBoost 11.57, MLP 12.73). A reader cannot tell whether that is our pipeline or our models. Running simple models through the identical pipeline separates the two.
+- **Safeguards and honesty:** added after the main test results were seen, and said so in the paper; these rows enter no distillation comparison and change no verdict; frozen settings are written before any final run; one test read. A smoke test on seed 0 (training and validation only) already showed the MLP at 12.36 and the GBT at 12.93 validation RMSE against the tuned teacher's 14.06 — recorded here before the full run.
+- **Status:** Active.
+
+### F-016 — Test results (one evaluation, 2026-10-23 00:04 IST; `results/test_metrics.csv`, SHA-256 7745c87c…)
+Ten seeds, paired; negative = better; intervals are 95% bootstrap over seeds. Full tables: `results/table1-3.csv`.
+- **Size:** smaller is not worse. FD001 test RMSE T 17.01 ± 1.15, A 16.39, B 17.44, C 16.28, D 15.90 ± 0.65; FD002 T 17.55 ± 0.74, A 16.33, B 15.98, C 15.57, D 14.31 ± 0.61. The teacher leads only student B on FD001 (by 0.43 < B's sd). **Main-grid verdicts are "nothing to distil" in all 18 cells**, as pre-registered wording requires. Inside that: `kd_out` changes nothing (all 8 intervals include 0); `kd_attn` improves FD001 B −1.21 [−1.67, −0.71] (9/10 seeds) and D −0.43 [−0.76, −0.08], FD002 B −0.37 and C −0.39 (intervals exclude 0), and worsens FD002 D +0.37 [+0.06, +0.69]; `self` (B) −0.38 (n.s.) and −0.61 [−1.21, −0.07].
+- **A1, ensembles:** `ET` − `T` −1.39 [−1.90, −0.82] (FD001), −0.86 [−1.34, −0.43] (FD002). `ET` vs D alone: −0.28 [−0.79, +0.18] on FD001, +2.38 worse on FD002. The best model of the study is the five-student ensemble `ES_D`: 14.82 ± 0.32 (FD001), 13.77 ± 0.34 (FD002), with 4,925 weights and 1.6 ms. Verdict "helps" from `ET`: FD001 B only (`kd_out` −0.46, `kd_attn` −1.10). From the teacher-free `ES`: FD001 B `kd_attn`, D `kd_out` −0.34 [−0.45, −0.22] (10/10) and `kd_attn` −0.77; FD002 A `kd_attn` −0.52, B `kd_out` −0.32, B `kd_attn` −0.55.
+- **A2, fewer engines:** at 25% the students alone lose 3.1–8.8 RMSE (FD001 +5.3 to +8.8, e.g. B 17.44 → 25.57; FD002 +3.1 to +4.5). Attention distillation from the full-data teacher recovers 1.47–4.18 (verdict "helps" in 7 of 8 cells; the eighth, FD002 D, is "nothing to distil" by the gap rule although the effect is −2.18 [−3.06, −1.37]); output distillation 0.18–2.97 ("helps" in 5 of 8). At 50%: attention −0.68 to −2.23, output −0.35 to −0.73; on FD002 at 50% the teacher leads no student by more than its sd (leads −1.29 to +0.14), so all eight FD002 verdicts are "nothing to distil", though every interval excludes 0.
+- **Costs** (`results/costs.json`, interleaved timing on an i5-11400H, 1 thread): T 103,489 weights / 0.405 MB / 6.64 MFLOPs / 1.00 ms; D 985 / 0.009 MB / 0.066 MFLOPs / 0.32 ms — 105× fewer weights and 100× fewer FLOPs buy only 3.2× in latency; ensembles cost five members in sequence (ET 5.55 ms).
+- **Exploratory (not pre-registered; plan v1.3 listed teacher quality as a moderator):** across all 40 cells per family, effect vs teacher lead r = −0.85 (`kd_attn`), −0.51 (`kd_out`); on full data only −0.62 / −0.80 (24 cells). Where the teacher is not better (14 cells), `kd_attn` still averages −0.30 (7 intervals below 0), `kd_out` −0.09 (4). `kd_attn` lowers the seed sd in 20 of 24 student cells (main + A2).
+- **Against the predictions (§15, §17.4):** see N-058.
+- **Status:** Recorded.
+
+### F-017 — Reference rows (GBT, MLP): test results
+- **What:** `python -m rulkd.reference` finished 2026-10-23 (restart after a memory stop, N-059). Frozen settings (`results/reference/frozen.json`): GBT lr 0.03, 15 leaves, L2 0.1 (both subsets); MLP lr 1e-3, dropout 0.1, weight decay 1e-3 (FD001) / 1e-4 (FD002). 40 test rows in `results/test_metrics_reference.csv`, SHA-256 `fccdf51601f33cdac70a8665c087b58764a72542ef75e8e29e695c3507968c3f`; tables 1–3 regenerated byte-identical, `table4.csv` added.
+- **Results (test RMSE, mean ± sd, ten seeds):** FD001 GBT **12.47 ± 0.33**, MLP 14.25 ± 0.60; FD002 GBT 14.03 ± 0.30, MLP 14.84 ± 0.48. NASA score: FD001 243 / 394; FD002 941 / 1,126.
+- **Paired against the Transformers (reference − Transformer; 10,000 bootstrap resamples, rng seed 0; computed from the two result files, test data not read again):**
+  - FD001: GBT − T −4.54 [−5.31, −3.76]; GBT − D −3.44 [−3.83, −2.99]; GBT − ES_D −2.35 [−2.55, −2.17]; GBT − best distilled Transformer (D `kd_attn` from ES) −2.66 [−3.09, −2.25]; all 10/10 seeds. MLP − D −1.65 [−2.25, −0.92]; MLP − ES_D −0.56 [−0.95, −0.14].
+  - FD002: GBT − T −3.52 [−4.03, −3.04]; GBT − D −0.27 [−0.63, +0.06] (tie); GBT − ES_D **+0.26 [+0.03, +0.52]** (the five-D ensemble is slightly better); MLP − D +0.53 [+0.05, +0.99]; MLP − ES_D +1.07.
+- **Observation:** on FD001 the gap appears on the test set, not on validation: validation RMSE GBT 13.36 vs D 13.98, test 12.47 vs 15.90. Every FD001 Transformer is worse on test than on validation, by +1.3 (T) to +2.4 (B); the MLP by +0.8; the GBT is better on test (−0.9). On FD002 all models are better on test than on validation. Cause not tested; recorded as an observation only.
+- **Also:** the GBT boosting-round cap (500) was reached in at least one FD001 seed (median best round 340), so the tree is if anything under-fitted; it would not get worse with a higher cap.
+- **Consequence:** no distillation verdict changes (D-039). The paper must state plainly that on FD001 a 56-feature boosted tree beats every Transformer in the study by more than 2 RMSE, and that on FD002 the best small Transformers tie it.
+- **Status:** Recorded.
+
+### D-040 — Paper holds only completed, decided work; reference rows out of the draft until their role is decided; "why a Transformer" opened as a required question
+- **What:** Yash (2026-10-23): the study is not a Transformer-versus-tree comparison; nothing goes into the paper before the work behind it is complete; if trees and an MLP are kept, the paper needs a clear, tested reason why anyone would use a Transformer for this problem. Done: every reference-row addition of 2026-10-23 removed from `paper/draft.md` (Table 1 rows, §4.2 paragraphs, abstract and contribution mentions, Discussion and Limitations sentences); one bracketed marker left in §4.2 pointing here. The reference results stay in `results/` and F-017 unchanged; nothing deleted.
+- **On "the baseline was supposed to be an LSTM":** the records say the LSTM/GRU and CNN families and the LSTM → CNN replication pair belong to the full study (plan v1.3, problem statement v0.4, D-004). For the capstone, N-038 and D-027 (2026-10-06) fixed the models to Transformers only, after the registered title, and dropped the LSTM → CNN anchor as "outside the title"; the baseline of the capstone is each Transformer student trained alone with equal tuning. No LSTM was trained in the capstone runs.
+- **Why the question matters (evidence already in the records, not new claims):** under one tuning budget and an honest protocol, review 3.5 orders models tree < MLP < LSTM < Transformer < TCN on three of four subsets (single seed, 30 trials); review 1.3 (A-DDF) has a Transformer teacher 1.7–3.8 worse than its own LSTM teacher; F-017 has a tree beating every Transformer of ours on FD001 and tying the smallest on FD002. No source we have read in full shows a Transformer ahead of a tuned simple model on C-MAPSS under an honest protocol.
+- **Status:** Open. The reason to use a Transformer must come from a test or from a fully read source, not from argument. Options put to Yash 2026-10-23 02:35 IST; nothing run yet.
+
+### D-041 — "Why a Transformer" is answered by a pre-registered test; Transformer-only paper is the backup
+- **What:** Yash chose (2026-10-23, answer to the options in D-040): run a pre-registered comparison of model families under the study's pipeline (tuned Transformer, LSTM, tree, MLP; ten seeds), with the condition under which a Transformer could win taken from fully read sources, and report whatever comes out. Backup route if the test cannot be completed: a Transformer-only paper, which must still give a solid, logically argued reason for using a Transformer on this problem — argued from sources read in full or from our measurements, not asserted.
+- **Order of work:** (1) audit of the draft for unsupported claims, listed to Yash before any change; (2) protocol section written and dated in `training-protocol.md` before any run of the comparison; (3) code, tests and a local smoke run; (4) Kaggle runs; (5) one test read.
+- **Status:** Active.
+
+### D-042 — Amendment B drafted (`training-protocol.md` §18, DRAFT): model-family comparison
+- **What:** §18 drafted, not in force. Question 1: under our pipeline and §7's budget, is the best Transformer more accurate than the best non-Transformer? Question 2: do the two conditions where fully read sources measured an attention advantage — attention across sensors (reviews 4.1, 4.5) and longer windows (review 4.1's motivation; 4.1/4.5 window choices made on test data) — change the answer? New: sensor-attention Transformer (`ST`, `SA`, `SD`; same parameter count as `T`, `A`, `D` at window 30), LSTM at matched sizes (`LL` 99,353, `LM` 18,301, `LS` 1,051), window 60 for `A`, `D`, `SA`, `SD`, `LM`, `LS`, MLP, GBT. 504 GPU runs + 88 CPU runs. Family representatives chosen on validation only; the primary comparison and both conditions use the ±0.3 / interval rule of §14; predictions in §18.5 with their sources.
+- **Disclosed in the section:** the window-30 Transformers, MLP and GBT test results are already known (F-016, F-017); only the new configurations are blind.
+- **Not included, and why:** the whole-history foundation model of review 4.7 (needs a ~10⁸-weight pretrained model and full-history inputs); a CNN/TCN family (review 3.5 places TCN last; budget); every size at window 60 (budget; cut list in §18.6).
+- **Status:** Approved by Yash 2026-10-23; §18 in force (§16 row of that date).
+
+### F-018 — Left-padding tells the model the engine's age whenever the window reaches before cycle 1
+- **What:** under §2.6, a window ending at cycle t < W is left-padded with W − t copies of the engine's first row. No two consecutive raw rows are identical in either subset (0 of 20,531 FD001 pairs; 0 of 53,499 FD002), so the padded rows identify t exactly. Share of training/validation windows with t < W: 5.3% at W = 30, 21.4% (FD001) / 21.3% (FD002) at W = 60. Test engines shorter than 60 cycles: 12 of 100 (FD001), 38 of 259 (FD002); shorter than 30: 0 and 6.
+- **Consequence:** for every model in the study, a small share of inputs at W = 30 carry the age; at W = 60 four times as many do. Age is known in service, so this is not leakage, but a window-60 gain mixes a longer view of the trend with knowing the age. It also applies to the window-30 results already reported (main grid, A1, A2, references), at 5.3% of windows; this is stated, not tested.
+- **Response:** §18.4 item 6 (padding control) added before any §18 GPU result and before any §18 test read (§16 row of 2026-10-23); written after the window-60 MLP/GBT seed-0 tuning values were seen (FD001 GBT 9.67, MLP 9.52 on validation).
+- **Status:** Recorded.
+
+### F-019 — Amendment B (§18) results: the primary comparison favours the tree on both subsets
+- **Source:** `results/test_metrics_families.csv` (single §18 test read, 2026-10-23 15:51 IST), `families_table.csv`, `families_tests.csv`, `families_report.txt`, `families_padding_validation.csv`. Intervals: `report.bootstrap_ci` (paired over 10 seeds); verdicts by the ±0.3 / interval rule.
+- **Representatives (chosen on validation, §18.4 item 1), test RMSE mean ± sd:** FD001 — time Transformer `D`@60 14.20 ± 0.89; sensor Transformer `SA`@60 13.23 ± 0.40; LSTM `LM`@60 14.46 ± 0.65; MLP@60 13.60 ± 0.57; GBT@60 12.59 ± 0.45. FD002 — `D`@60 13.80 ± 0.80; `SD`@60 12.19 ± 0.42; `LM`@60 12.93 ± 0.60; MLP@60 12.80 ± 0.26; GBT@60 11.83 ± 0.22. Every family's representative is at window 60.
+- **Primary (item 2):** FD001 `SA`@60 − GBT@60 = +0.64 [+0.19, +1.08], Transformer better in 2 of 10 seeds; FD002 `SD`@60 − GBT@60 = +0.36 [+0.12, +0.65], 2 of 10. Verdict on both: "a non-Transformer model is the more accurate choice". §18.5 expected this for FD001; it had no expectation for FD002.
+- **C1, sensor minus time attention, same size and window:** all 10 comparisons favour sensor attention (FD001 −1.07 to −3.12; FD002 −0.57 to −3.53); 7–10 of 10 seeds each. §18.5 expected −0.3 to −0.8 on FD002 at window 30: `SD`−`D` −0.57 is inside, `SA`−`A` −2.39 is outside (larger).
+- **C2, window 60 minus 30, all test engines:** "window 60 is more accurate" for 11 of 16 configuration × subset cells; no detectable difference for FD001 `SA`, `LM`, `LS`, GBT and FD002 `D`. FD002 Transformers: `A` −2.21, `D` −0.50, `SA` −1.56, `SD` −1.54 (§18.5 expected 0 to −1.0; `D` inside, the others outside).
+- **C2, difference of differences against the matched LSTM:** Transformer gains more from window 60 for `A` vs `LM` (FD001 −2.25, FD002 −0.95) and `D` vs `LS` on FD001 (−1.31); no detectable difference for `D` vs `LS` on FD002 and for both sensor Transformers on both subsets.
+- **Padding control (item 6):** on validation windows ending at cycle ≥ 60 (no padding at either length), window 60 is more accurate for all 8 configurations on both subsets except FD001 `LS` (−0.62 [−1.20, +0.11]); mean gains there are −0.62 (FD001 `LS`) and −1.79 to −3.37 otherwise, and in all 16 configuration × subset cells larger than the same model's gain on all validation windows (−0.55 to −3.12). On test engines with ≥ 60 cycles (n = 88 FD001, 221 FD002), the verdicts equal the all-engine C2 verdicts for `SA`, `SD`, `LM`, `LS` on both subsets.
+- **§18.5 row "best LSTM minus best time Transformer, window 30":** FD001 `LM` − `D` = −1.62 (inside −0.5 to −2); FD002 `LM` − `D` = −0.12 (outside; no tested difference was pre-registered for this row).
+- **Observed, not tested (no §18.4 item covers it):** on both subsets the sensor-Transformer representative has a lower mean test RMSE than the LSTM and MLP representatives. On FD001 the validation choice `SA`@60 has a higher test mean (13.23) than `SD`@60 (12.34); the protocol's choice stands.
+- **Checks:** `verification-record.md` §8.11–8.12.
+- **Status:** Recorded. The consequence for the paper (D-041) is Yash's decision.
+
+### F-020 — §18 inference cost (§18.4 item 4)
+- **Source:** `results/costs_families.json`, `results/costs_families_log.txt`; Intel Core i5-11400H laptop, Windows 11, 1 thread, batch of one window, 21 interleaved rounds of 1,000 timed calls; medians with IQR.
+- **Representatives (ms per window):** GBT@60 5.02 (FD001) / 3.97 (FD002); `SA`@60 0.73; `SD`@60 0.35; `LM`@60 0.40; MLP@60 0.09; `D`@60 0.51. Window-30 GBT: 6.49 / 5.47.
+- **Scope of the GBT number:** measured as our code serves it — `reference.features` (numpy) plus scikit-learn `predict` on a model truncated at its best round (asserted equal to the evaluated prediction) — for the seed-0 model of each subset only. Not separated into feature and tree time; no other implementation tried.
+- **Size measures differ by family:** networks report weights and analytic FLOPs; the GBT's `params` column in `families_table.csv` is its tree-node count (median over seeds), not comparable to weights, and it has no FLOP figure.
+- **Status:** Recorded.
+
+### D-043 — Direction after Amendment B; author; references; repository
+- **What:** Yash approved (2026-10-23, after N-072) the direction: keep the registered title "Optimized Transformer-Based RUL Prediction via Knowledge Distillation" and answer the proposal's question with the measured results — (1) size: tuned small students match or beat the tuned teacher, so compression needs no distillation at full data (F-016); (2) architecture: attention across sensors is more accurate than across time and its FLOPs grow far less with window length (F-019, F-020); (3) distillation helps when the teacher has seen more data than the student (F-015/F-016, Amendment A); (4) the tree is the most accurate model under this pipeline and is stated plainly (F-017, F-019). The proposal's premises are kept as motivation from the literature and set against the measurements.
+- **Author:** Yash alone for now; may change later (D-038 stands until then).
+- **References:** only the study's own sources, read in full; the proposal's list [2]–[10] is not used for now.
+- **Repository:** replace the content of `github.com/ashdev-7/rul-kd` with this study. Done as a new commit on top of the existing `master` (the old commit stays in history; no force-push). Excluded: copyrighted PDFs, the archived attempt, raw Kaggle downloads, C-MAPSS data. `.gitattributes` `* -text` so files are stored byte-for-byte and recorded SHA-256 values stay valid on any platform. Licence: not committed until Yash approves one.
+- **Alternatives and why not:** Transformer-only paper (would leave out measured results); new experiments before the deadline (needs a new amendment and GPU time); force-push an orphan history (destroys the old commit for no gain).
+- **Status:** Approved.

@@ -1,0 +1,45 @@
+FD001 GBT tuned: {'learning_rate': 0.03, 'max_leaf_nodes': 31, 'l2': 10.0}  (best val 9.670, 12 trials)
+FD001 MLP tuned: {'lr': 0.001, 'dropout': 0.1, 'wd': 0.01}  (best val 9.522, 12 trials)
+FD002 GBT tuned: {'learning_rate': 0.03, 'max_leaf_nodes': 15, 'l2': 0.0}  (best val 12.780, 12 trials)
+FD002 MLP tuned: {'lr': 0.001, 'dropout': 0.1, 'wd': 0.001}  (best val 13.276, 12 trials)
+FD001 GBT s0 val 9.670
+FD001 MLP s0 val 9.522
+FD001 GBT s1 val 10.462
+FD001 MLP s1 val 11.549
+FD001 GBT s2 val 10.196
+FD001 MLP s2 val 10.558
+FD001 GBT s3 val 12.167
+FD001 MLP s3 val 12.916
+FD001 GBT s4 val 10.416
+FD001 MLP s4 val 11.324
+FD001 GBT s5 val 11.780
+FD001 MLP s5 val 10.960
+FD001 GBT s6 val 11.756
+FD001 MLP s6 val 11.793
+FD001 GBT s7 val 10.732
+FD001 MLP s7 val 10.736
+FD001 GBT s8 val 11.408
+FD001 MLP s8 val 12.552
+FD001 GBT s9 val 13.109
+FD001 MLP s9 val 13.132
+FD002 GBT s0 val 12.780
+FD002 MLP s0 val 13.276
+FD002 GBT s1 val 12.672
+FD002 MLP s1 val 12.825
+FD002 GBT s2 val 12.363
+FD002 MLP s2 val 12.955
+FD002 GBT s3 val 12.066
+FD002 MLP s3 val 13.008
+FD002 GBT s4 val 11.821
+FD002 MLP s4 val 12.136
+FD002 GBT s5 val 12.228
+FD002 MLP s5 val 12.335
+FD002 GBT s6 val 13.267
+FD002 MLP s6 val 13.914
+FD002 GBT s7 val 12.387
+FD002 MLP s7 val 13.445
+FD002 GBT s8 val 13.367
+FD002 MLP s8 val 13.916
+FD002 GBT s9 val 13.617
+FD002 MLP s9 val 15.513
+models saved in ../results\reference_w60 - test set not read

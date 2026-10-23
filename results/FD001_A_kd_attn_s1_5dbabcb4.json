@@ -1,0 +1,112 @@
+{
+ "name": "FD001_A_kd_attn_s1_5dbabcb4",
+ "cfg": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "alpha": 0.75,
+  "beta": 3.0,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": "FD001_T_alone_s1_3acdbcc0",
+  "init": null,
+  "frac": 0.5,
+  "dataset": "FD001",
+  "model": "A",
+  "arm": "kd_attn",
+  "seed": 1
+ },
+ "val_rmse": 18.30835939059129,
+ "train_rmse_eval": 13.848055482017744,
+ "best_epoch": 6,
+ "epochs_run": 16,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 51.23356199519044,
+   "val_rmse": 22.53050337903445
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 23.008519093613575,
+   "val_rmse": 25.46879032878668
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 20.479600066535216,
+   "val_rmse": 24.89721409656546
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 19.112809165399163,
+   "val_rmse": 22.29517583944401
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 16.78386018230242,
+   "val_rmse": 19.184195272521922
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 15.18425079240271,
+   "val_rmse": 18.30835939059129
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 14.720328435594855,
+   "val_rmse": 18.381683889030406
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 14.241841010080567,
+   "val_rmse": 18.44981579244874
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 14.027999337131357,
+   "val_rmse": 19.674285607738675
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 13.482234147514605,
+   "val_rmse": 19.32815726819462
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 13.256443624031077,
+   "val_rmse": 19.047916224714193
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 13.087244021556064,
+   "val_rmse": 19.00259920338877
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 12.807831244783442,
+   "val_rmse": 18.844642767284267
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 12.58170403415112,
+   "val_rmse": 19.02454378399643
+  },
+  {
+   "epoch": 15,
+   "train_rmse": 12.355954560552902,
+   "val_rmse": 18.916278028602413
+  },
+  {
+   "epoch": 16,
+   "train_rmse": 12.330987743962554,
+   "val_rmse": 18.51855111240873
+  }
+ ],
+ "params": 18625,
+ "n_train_windows": 7772,
+ "n_val_windows": 3351,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 4.498116970062256
+}

@@ -1,0 +1,107 @@
+{
+ "name": "FD001_A_alone_s6_d7dab305",
+ "cfg": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "alpha": 0.0,
+  "beta": 0.0,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": null,
+  "init": 2006,
+  "frac": null,
+  "dataset": "FD001",
+  "model": "A",
+  "arm": "alone",
+  "seed": 6
+ },
+ "val_rmse": 14.529473591182835,
+ "train_rmse_eval": 12.18373549022864,
+ "best_epoch": 5,
+ "epochs_run": 15,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 32.81188858383959,
+   "val_rmse": 22.29744682136888
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 20.35908509949921,
+   "val_rmse": 19.292878008321402
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 16.580887082897508,
+   "val_rmse": 15.57840613120137
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 15.339294530972518,
+   "val_rmse": 15.719274882668076
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 13.974449207730002,
+   "val_rmse": 14.529473591182835
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 13.059086143348003,
+   "val_rmse": 14.54512786746308
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 12.419431791343662,
+   "val_rmse": 15.610857287421052
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 11.892302393310054,
+   "val_rmse": 15.567586575094086
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 11.451155924446596,
+   "val_rmse": 14.620143007518212
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 10.798990351917157,
+   "val_rmse": 14.609110147123271
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 10.298642624699843,
+   "val_rmse": 15.166267043289485
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 10.05529741166524,
+   "val_rmse": 16.083023735674505
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 9.651225882283752,
+   "val_rmse": 15.969383939409038
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 9.088249557467742,
+   "val_rmse": 15.651858476195894
+  },
+  {
+   "epoch": 15,
+   "train_rmse": 9.135507740403634,
+   "val_rmse": 16.47557831613397
+  }
+ ],
+ "params": 18625,
+ "n_train_windows": 15206,
+ "n_val_windows": 3525,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 6.105703830718994
+}

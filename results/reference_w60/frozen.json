@@ -1,0 +1,22 @@
+{
+ "FD001 GBT": {
+  "learning_rate": 0.03,
+  "max_leaf_nodes": 31,
+  "l2": 10.0
+ },
+ "FD001 MLP": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.01
+ },
+ "FD002 GBT": {
+  "learning_rate": 0.03,
+  "max_leaf_nodes": 15,
+  "l2": 0.0
+ },
+ "FD002 MLP": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.001
+ }
+}

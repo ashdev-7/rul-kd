@@ -1,0 +1,105 @@
+{
+ "name": "FD001_T_alone_s1_3acdbcc0",
+ "cfg": {
+  "lr": 0.001,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "alpha": 0.0,
+  "beta": 0.0,
+  "max_epochs": 60,
+  "patience": 10,
+  "teacher": null,
+  "dataset": "FD001",
+  "model": "T",
+  "arm": "alone",
+  "seed": 1
+ },
+ "val_rmse": 17.015076608421445,
+ "train_rmse_eval": 9.896760644846292,
+ "best_epoch": 5,
+ "epochs_run": 15,
+ "history": [
+  {
+   "epoch": 1,
+   "train_rmse": 39.05456859295081,
+   "val_rmse": 24.25311973275012
+  },
+  {
+   "epoch": 2,
+   "train_rmse": 18.54794571478891,
+   "val_rmse": 19.994291933882835
+  },
+  {
+   "epoch": 3,
+   "train_rmse": 14.765621384277253,
+   "val_rmse": 19.52735018511635
+  },
+  {
+   "epoch": 4,
+   "train_rmse": 12.793552678181648,
+   "val_rmse": 17.01893353816521
+  },
+  {
+   "epoch": 5,
+   "train_rmse": 11.877100422418755,
+   "val_rmse": 17.015076608421445
+  },
+  {
+   "epoch": 6,
+   "train_rmse": 10.566528716010245,
+   "val_rmse": 17.35159824922324
+  },
+  {
+   "epoch": 7,
+   "train_rmse": 9.405366128438835,
+   "val_rmse": 18.107418875225942
+  },
+  {
+   "epoch": 8,
+   "train_rmse": 9.020005703319665,
+   "val_rmse": 19.133573340271077
+  },
+  {
+   "epoch": 9,
+   "train_rmse": 7.908069389394106,
+   "val_rmse": 20.299044707939064
+  },
+  {
+   "epoch": 10,
+   "train_rmse": 7.394966742604844,
+   "val_rmse": 19.62560264857123
+  },
+  {
+   "epoch": 11,
+   "train_rmse": 7.094690846675055,
+   "val_rmse": 18.62337978308212
+  },
+  {
+   "epoch": 12,
+   "train_rmse": 6.465843778885561,
+   "val_rmse": 19.10399885643773
+  },
+  {
+   "epoch": 13,
+   "train_rmse": 6.405347565559128,
+   "val_rmse": 19.019401032554185
+  },
+  {
+   "epoch": 14,
+   "train_rmse": 6.063572223012184,
+   "val_rmse": 19.00276409553793
+  },
+  {
+   "epoch": 15,
+   "train_rmse": 5.862537352464674,
+   "val_rmse": 19.36202612859092
+  }
+ ],
+ "params": 103489,
+ "n_train_windows": 15380,
+ "n_val_windows": 3351,
+ "device": "cuda",
+ "torch": "2.11.0+cu128",
+ "python": "3.13.15",
+ "wall_seconds": 10.06393837928772
+}
