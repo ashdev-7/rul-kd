@@ -1,0 +1,35 @@
+Section 22 (validation only), seeds [6, 7, 8, 9, 10], every model with the cycle number
+
+Decision (section 19.5 rule on the age arm)
+dataset  teacher_mean  teacher_sd best_student  best_student_mean  best_student_sd  margin  teacher_lead  teacher_wins                 verdict outcome
+  FD001        12.925       0.543            A             12.440            0.539   0.539        -0.485             2 teacher not established      F2
+  FD002        15.270       0.946            D             15.001            0.574   0.574        -0.269             2 teacher not established      F2
+
+Teacher lead over each age-given student
+dataset student  student_mean  student_sd  teacher_lead  teacher_wins  nothing_to_distil
+  FD001       D        14.293       1.475         1.368             5               True
+  FD001       A        12.440       0.539        -0.485             2               True
+  FD001       B        15.872       3.719         2.947             4               True
+  FD001       C        13.174       1.302         0.249             2               True
+  FD002       D        15.001       0.574        -0.269             2               True
+  FD002       A        15.136       0.579        -0.134             2               True
+  FD002       B        15.004       0.673        -0.266             2               True
+  FD002       C        15.794       0.971         0.524             5               True
+
+For information: T's gain from the cycle number (section 21.4 quantities)
+dataset  mean_without  sd_without  mean_with  sd_with  delta  margin  wins_with  materially_helps
+  FD001        13.405       0.458     12.925    0.543  0.479   0.458          5              True
+  FD002        16.343       0.646     15.270    0.946  1.073   0.646          5              True
+
+Runs
+dataset model  params    val  val_sd  val_without  train         best_epochs          epochs_run  hit_cap
+  FD001     T  103553 12.925   0.543       13.405 12.332      18 37 12 26 26      38 57 32 46 46        0
+  FD001     D     993 14.293   1.475       14.018 11.953 141 152 153 170 118 161 172 173 190 138        0
+  FD001     A   18657 12.440   0.539       13.486 11.635      37 15 18 17 42      57 35 38 37 62        0
+  FD001     B    5233 15.872   3.719       15.939 15.311     83 134 92 8 123  103 154 112 28 143        0
+  FD001     C    3009 13.174   1.302       14.061 13.095      23 40 33 17 59      43 60 53 37 79        0
+  FD002     T  103553 15.270   0.946       16.343 14.080        6 54 6 29 43      26 74 26 49 63        0
+  FD002     D     993 15.001   0.574       16.119 13.037      35 23 39 36 38      55 43 59 56 58        0
+  FD002     A   18657 15.136   0.579       16.481 13.607      16 15 18 43 73      36 35 38 63 93        0
+  FD002     B    5233 15.004   0.673       15.922 12.978       29 16 6 31 21      49 36 26 51 41        0
+  FD002     C    3009 15.794   0.971       16.720 13.045      17 18 40 17 55      37 38 60 37 75        0

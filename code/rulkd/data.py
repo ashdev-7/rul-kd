@@ -12,6 +12,7 @@ T_MIN = 20
 EXPECTED = {
     "FD001": {"train": (20631, 100), "test": (13096, 100), "regimes": 1},
     "FD002": {"train": (53759, 260), "test": (33991, 259), "regimes": 6},
+    "FD003": {"train": (24720, 100), "test": (16596, 100), "regimes": 1},     # section 23.2
 }
 
 
@@ -77,6 +78,15 @@ def apply_scaler(df, stats):
     return out.astype(np.float32)
 
 
+def add_age(df, x_scaled, train_units):
+    """Section 21.2: append the cycle number, z-scored with the mean and std of `cycle` over all rows of the
+    training engines, as a 15th column."""
+    c = df.cycle.to_numpy(dtype=np.float64)
+    c_tr = c[df.unit.isin(train_units).to_numpy()]
+    z = (c - c_tr.mean()) / c_tr.std()
+    return np.concatenate([x_scaled, z[:, None].astype(np.float32)], axis=1)
+
+
 def window_at(arr, t, window=WINDOW):
     """Window ending at cycle t (1-based), left-padded with the first row if t < window."""
     if t >= window:
@@ -104,16 +114,19 @@ def engine_fraction(train_units, seed, frac):
     return np.sort(perm[:int(np.ceil(frac * len(train_units)))])
 
 
-def prepare(data_dir, subset, seed, frac=None, window=WINDOW):
+def prepare(data_dir, subset, seed, frac=None, window=WINDOW, age=False):
     """Training and validation windows for one seed. Never touches the test files.
 
     With frac, the model trains on a fraction of the training engines; scaling statistics and the
     validation engines stay those of the full split, so teacher and student see identical inputs.
-    window (section 18) changes only how far back each window reaches; end cycles and labels are unchanged."""
+    window (section 18) changes only how far back each window reaches; end cycles and labels are unchanged.
+    age (section 21) appends the scaled cycle number as a last input column."""
     df = load_train(data_dir, subset)
     train_units, val_units = split_engines(df.unit.to_numpy(), seed)
     stats = fit_scaler(df[df.unit.isin(train_units)])
     x_scaled = apply_scaler(df, stats)
+    if age:
+        x_scaled = add_age(df, x_scaled, train_units)
     fit_units = train_units if frac is None else engine_fraction(train_units, seed, frac)
     x_tr, y_tr, _ = make_windows(df, x_scaled, fit_units, window)
     x_va, y_va, _ = make_windows(df, x_scaled, val_units, window)

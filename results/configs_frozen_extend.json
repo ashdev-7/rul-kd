@@ -1,0 +1,560 @@
+{
+ "ladders": {
+  "dropout": [
+   0.0,
+   0.1,
+   0.3,
+   0.5,
+   0.7
+  ],
+  "lr": [
+   3e-05,
+   0.0001,
+   0.0003,
+   0.001,
+   0.002,
+   0.003,
+   0.005
+  ],
+  "noise": [
+   null,
+   0.05,
+   0.1,
+   0.2,
+   0.3,
+   0.5,
+   0.8
+  ],
+  "wd": [
+   0.001,
+   0.01,
+   0.1,
+   1.0,
+   3.0,
+   10.0
+  ]
+ },
+ "max_epochs": 200,
+ "order": [
+  "noise",
+  "wd",
+  "lr",
+  "dropout"
+ ],
+ "patience": 20,
+ "seeds": [
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "select_seeds": [
+  0,
+  1,
+  2
+ ],
+ "settings": {
+  "FD001": {
+   "A": {
+    "dropout": 0.0,
+    "lr": 0.001,
+    "noise": 0.3,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.3,
+    "lr": 0.0001,
+    "noise": 0.1,
+    "wd": 3.0
+   },
+   "C": {
+    "dropout": 0.1,
+    "lr": 0.002,
+    "noise": 0.05,
+    "wd": 1.0
+   },
+   "D": {
+    "dropout": 0.5,
+    "lr": 0.0003,
+    "noise": 0.1,
+    "wd": 0.1
+   },
+   "T": {
+    "dropout": 0.1,
+    "lr": 0.003,
+    "noise": 0.5,
+    "wd": 1.0
+   }
+  },
+  "FD002": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.0003,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.0,
+    "lr": 0.005,
+    "noise": 0.5,
+    "wd": 0.1
+   },
+   "C": {
+    "dropout": 0.3,
+    "lr": 0.001,
+    "noise": null,
+    "wd": 0.1
+   },
+   "D": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 0.01
+   },
+   "T": {
+    "dropout": 0.3,
+    "lr": 0.002,
+    "noise": 0.3,
+    "wd": 1.0
+   }
+  }
+ },
+ "start": {
+  "FD001": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.3,
+    "lr": 0.0001,
+    "noise": 0.1,
+    "wd": 1.0
+   },
+   "C": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.05,
+    "wd": 1.0
+   },
+   "D": {
+    "dropout": 0.5,
+    "lr": 0.0003,
+    "noise": 0.1,
+    "wd": 0.1
+   },
+   "T": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   }
+  },
+  "FD002": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.0003,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 0.1
+   },
+   "C": {
+    "dropout": 0.3,
+    "lr": 0.001,
+    "noise": null,
+    "wd": 0.1
+   },
+   "D": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 0.01
+   },
+   "T": {
+    "dropout": 0.3,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   }
+  }
+ },
+ "trials": [
+  {
+   "accepted": true,
+   "best_before": 13.470792460257819,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 13.08094794575147,
+   "setting": "noise",
+   "value": 0.3
+  },
+  {
+   "accepted": true,
+   "best_before": 13.08094794575147,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 12.726233187884574,
+   "setting": "noise",
+   "value": 0.5
+  },
+  {
+   "accepted": false,
+   "best_before": 12.726233187884574,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 13.43798858106856,
+   "setting": "noise",
+   "value": 0.8
+  },
+  {
+   "accepted": false,
+   "best_before": 12.726233187884574,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 13.5427086105345,
+   "setting": "wd",
+   "value": 3.0
+  },
+  {
+   "accepted": true,
+   "best_before": 12.726233187884574,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 12.477999262713688,
+   "setting": "lr",
+   "value": 0.002
+  },
+  {
+   "accepted": true,
+   "best_before": 12.477999262713688,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 12.366709250756772,
+   "setting": "lr",
+   "value": 0.003
+  },
+  {
+   "accepted": false,
+   "best_before": 12.366709250756772,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 13.064345370229118,
+   "setting": "lr",
+   "value": 0.005
+  },
+  {
+   "accepted": false,
+   "best_before": 12.366709250756772,
+   "dataset": "FD001",
+   "model": "T",
+   "score": 12.423614234104473,
+   "setting": "dropout",
+   "value": 0.0
+  },
+  {
+   "accepted": false,
+   "best_before": 13.94862065891032,
+   "dataset": "FD001",
+   "model": "D",
+   "score": 14.727717879900945,
+   "setting": "dropout",
+   "value": 0.7
+  },
+  {
+   "accepted": true,
+   "best_before": 12.840430187506222,
+   "dataset": "FD001",
+   "model": "A",
+   "score": 12.826925399376968,
+   "setting": "noise",
+   "value": 0.3
+  },
+  {
+   "accepted": false,
+   "best_before": 12.826925399376968,
+   "dataset": "FD001",
+   "model": "A",
+   "score": 13.280456565586821,
+   "setting": "noise",
+   "value": 0.5
+  },
+  {
+   "accepted": false,
+   "best_before": 12.826925399376968,
+   "dataset": "FD001",
+   "model": "A",
+   "score": 13.735304912409317,
+   "setting": "wd",
+   "value": 3.0
+  },
+  {
+   "accepted": false,
+   "best_before": 12.826925399376968,
+   "dataset": "FD001",
+   "model": "A",
+   "score": 13.164697102544523,
+   "setting": "lr",
+   "value": 0.002
+  },
+  {
+   "accepted": true,
+   "best_before": 12.826925399376968,
+   "dataset": "FD001",
+   "model": "A",
+   "score": 12.160836490054137,
+   "setting": "dropout",
+   "value": 0.0
+  },
+  {
+   "accepted": true,
+   "best_before": 14.67394949639081,
+   "dataset": "FD001",
+   "model": "B",
+   "score": 14.362576506461892,
+   "setting": "wd",
+   "value": 3.0
+  },
+  {
+   "accepted": false,
+   "best_before": 14.362576506461892,
+   "dataset": "FD001",
+   "model": "B",
+   "score": 22.688039046240714,
+   "setting": "wd",
+   "value": 10.0
+  },
+  {
+   "accepted": false,
+   "best_before": 14.362576506461892,
+   "dataset": "FD001",
+   "model": "B",
+   "score": 15.205558224970956,
+   "setting": "lr",
+   "value": 3e-05
+  },
+  {
+   "accepted": false,
+   "best_before": 12.982095085055061,
+   "dataset": "FD001",
+   "model": "C",
+   "score": 16.73957170866594,
+   "setting": "wd",
+   "value": 3.0
+  },
+  {
+   "accepted": true,
+   "best_before": 12.982095085055061,
+   "dataset": "FD001",
+   "model": "C",
+   "score": 12.726115862174751,
+   "setting": "lr",
+   "value": 0.002
+  },
+  {
+   "accepted": false,
+   "best_before": 12.726115862174751,
+   "dataset": "FD001",
+   "model": "C",
+   "score": 12.773121317430062,
+   "setting": "lr",
+   "value": 0.003
+  },
+  {
+   "accepted": false,
+   "best_before": 12.726115862174751,
+   "dataset": "FD001",
+   "model": "C",
+   "score": 13.682922474926327,
+   "setting": "dropout",
+   "value": 0.0
+  },
+  {
+   "accepted": true,
+   "best_before": 15.406962377051252,
+   "dataset": "FD002",
+   "model": "T",
+   "score": 15.403300680550965,
+   "setting": "noise",
+   "value": 0.3
+  },
+  {
+   "accepted": false,
+   "best_before": 15.403300680550965,
+   "dataset": "FD002",
+   "model": "T",
+   "score": 15.891400772807309,
+   "setting": "noise",
+   "value": 0.5
+  },
+  {
+   "accepted": false,
+   "best_before": 15.403300680550965,
+   "dataset": "FD002",
+   "model": "T",
+   "score": 16.24760453844856,
+   "setting": "wd",
+   "value": 3.0
+  },
+  {
+   "accepted": true,
+   "best_before": 15.403300680550965,
+   "dataset": "FD002",
+   "model": "T",
+   "score": 15.38030992531103,
+   "setting": "lr",
+   "value": 0.002
+  },
+  {
+   "accepted": false,
+   "best_before": 15.38030992531103,
+   "dataset": "FD002",
+   "model": "T",
+   "score": 15.716523018258066,
+   "setting": "lr",
+   "value": 0.003
+  },
+  {
+   "accepted": false,
+   "best_before": 15.027213321431017,
+   "dataset": "FD002",
+   "model": "D",
+   "score": 15.082788826046864,
+   "setting": "noise",
+   "value": 0.3
+  },
+  {
+   "accepted": false,
+   "best_before": 15.027213321431017,
+   "dataset": "FD002",
+   "model": "D",
+   "score": 15.033242337070815,
+   "setting": "wd",
+   "value": 0.001
+  },
+  {
+   "accepted": false,
+   "best_before": 15.027213321431017,
+   "dataset": "FD002",
+   "model": "D",
+   "score": 15.038726887893962,
+   "setting": "lr",
+   "value": 0.002
+  },
+  {
+   "accepted": false,
+   "best_before": 15.027213321431017,
+   "dataset": "FD002",
+   "model": "D",
+   "score": 15.045641238102121,
+   "setting": "dropout",
+   "value": 0.0
+  },
+  {
+   "accepted": false,
+   "best_before": 15.225239502328568,
+   "dataset": "FD002",
+   "model": "A",
+   "score": 15.318036868471605,
+   "setting": "noise",
+   "value": 0.3
+  },
+  {
+   "accepted": false,
+   "best_before": 15.225239502328568,
+   "dataset": "FD002",
+   "model": "A",
+   "score": 15.456122974207911,
+   "setting": "wd",
+   "value": 3.0
+  },
+  {
+   "accepted": false,
+   "best_before": 15.225239502328568,
+   "dataset": "FD002",
+   "model": "A",
+   "score": 15.24823296873722,
+   "setting": "dropout",
+   "value": 0.0
+  },
+  {
+   "accepted": true,
+   "best_before": 15.714010629187687,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.585083548089642,
+   "setting": "noise",
+   "value": 0.3
+  },
+  {
+   "accepted": true,
+   "best_before": 15.585083548089642,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.487430731827539,
+   "setting": "noise",
+   "value": 0.5
+  },
+  {
+   "accepted": false,
+   "best_before": 15.487430731827539,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.890706530051764,
+   "setting": "noise",
+   "value": 0.8
+  },
+  {
+   "accepted": true,
+   "best_before": 15.487430731827539,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.364210304544345,
+   "setting": "lr",
+   "value": 0.002
+  },
+  {
+   "accepted": true,
+   "best_before": 15.364210304544345,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.246018572424896,
+   "setting": "lr",
+   "value": 0.003
+  },
+  {
+   "accepted": true,
+   "best_before": 15.246018572424896,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.155892565357282,
+   "setting": "lr",
+   "value": 0.005
+  },
+  {
+   "accepted": true,
+   "best_before": 15.155892565357282,
+   "dataset": "FD002",
+   "model": "B",
+   "score": 15.05323496056469,
+   "setting": "dropout",
+   "value": 0.0
+  },
+  {
+   "accepted": false,
+   "best_before": 15.521758838066873,
+   "dataset": "FD002",
+   "model": "C",
+   "score": 15.586857914547727,
+   "setting": "lr",
+   "value": 0.002
+  }
+ ]
+}

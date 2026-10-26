@@ -1,0 +1,37 @@
+Section 24 (FD003, validation only, every model with the cycle number, seeds [6, 7, 8, 9, 10])
+
+Students in scope (step-2 learning rate 0.005): D B
+
+Decision (section 24.3)
+dataset  teacher_mean  teacher_sd best_student  best_student_mean  best_student_sd  margin  teacher_lead  teacher_wins                 verdict                                                                              rule outcome
+  FD003          9.53        0.39            D             10.066            0.787   0.787         0.536             4 teacher not established 24.3 primary: 19.5 on the age arm, in-scope students at their section 24 settings      I2
+
+Teacher lead over each student
+dataset student  student_mean  student_sd  teacher_lead  teacher_wins  nothing_to_distil
+  FD003       D        10.066       0.787         0.536             4               True
+  FD003       A        10.349       0.676         0.819             5              False
+  FD003       B        10.828       0.847         1.298             5              False
+  FD003       C        11.877       0.406         2.347             5              False
+
+Chosen learning rates
+model  start_lr  chosen_lr  changed  at_end_of_continuation
+    D     0.005       0.02     True                   False
+    B     0.005       0.01     True                   False
+
+Ladder steps (scored on seeds 0-2 with the cycle number)
+model setting  value  score  best_before  accepted
+    D      lr   0.01 10.912       10.928      True
+    D      lr   0.02 10.697       10.912      True
+    D      lr   0.03 10.864       10.697     False
+    B      lr   0.01 11.596       11.645      True
+    B      lr   0.02 11.754       11.596     False
+
+Runs
+    stage model    lr  params    val  val_sd  train    best_epochs     epochs_run  hit_cap
+    final     T 0.002  103553  9.530   0.390  9.522 43 26 16 25 27 63 46 36 45 47        0
+    final     D 0.020     993 10.066   0.787  9.925 16 15 20 38 15 36 35 40 58 35        0
+section23     D 0.005     993 10.256   0.515  9.536 67 43 20 56 45 87 63 40 76 65        0
+    final     A 0.002   18657 10.349   0.676 10.173 14 26 23 10 26 34 46 43 30 46        0
+    final     B 0.010    5233 10.828   0.847  8.967 10 32 47 18 27 30 52 67 38 47        0
+section23     B 0.005    5233 11.001   0.894  8.511 18 32 31 33 38 38 52 51 53 58        0
+    final     C 0.001    3009 11.877   0.406 11.492 25 26 24 26 32 45 46 44 46 52        0

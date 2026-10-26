@@ -433,3 +433,181 @@ Ten seeds, paired; negative = better; intervals are 95% bootstrap over seeds. Fu
 - **Repository:** replace the content of `github.com/ashdev-7/rul-kd` with this study. Done as a new commit on top of the existing `master` (the old commit stays in history; no force-push). Excluded: copyrighted PDFs, the archived attempt, raw Kaggle downloads, C-MAPSS data. `.gitattributes` `* -text` so files are stored byte-for-byte and recorded SHA-256 values stay valid on any platform. Licence: not committed until Yash approves one.
 - **Alternatives and why not:** Transformer-only paper (would leave out measured results); new experiments before the deadline (needs a new amendment and GPU time); force-push an orphan history (destroys the old commit for no gain).
 - **Status:** Approved.
+
+### D-044 — The paper does not argue "why a Transformer" for now; pace slowed
+- **What:** Yash (2026-10-23): the paper need not specify why a Transformer is used, for now. This narrows D-041 and point (2) of D-043: the §18 results stay recorded (F-019, F-020) but no "why a Transformer" argument is written into the paper until Yash decides otherwise. No paper work starts until Yash has reviewed what was done (requested: models, the reason for each, results).
+- **Also flagged for correction (not yet changed):** F-017's sentence "the tree is if anything under-fitted; it would not get worse with a higher cap" is an untested claim; only "the 500-round cap was reached in at least one FD001 seed" is measured.
+- **Status:** Approved by Yash.
+
+### D-045 — Option 1: establish a teacher that beats its students before anything else; no deadline pressure
+- **What:** Yash (2026-10-23): the project's founding premise — a teacher more accurate than its students, and distilled students that keep most of that accuracy at a fraction of the cost — was never established (F-016: the tuned 103k teacher is worse than every student; N-074: it over-fits after epoch 3–4). Work now goes to establishing that premise properly, then re-running the core design (teacher → distilled students vs the same students alone). Completing by the deadline is not a goal if it means flawed work. No paper work, no new amendments run, until a written plan is approved.
+- **Evidence gathered before planning (sources read in full):** the archived attempt had the same failure (`findings-archived-work.txt` items 1, 3: teacher worse than student on every subset, validation rising after epoch 4–17); in the RUL-distillation papers where the teacher beats the student by a margin, the student alone was untuned or a weaker architecture (synthesis §1 items 1, 8; reviews 1.1, 1.3), and the one study with a tuned matched student and seeds had a 0.37 gap (1.6); bigger teachers are not better teachers (6.2); within each Transformer family we measured, the smallest model is the most accurate (F-016, F-019). The one protocol-clean model in the reviews with a large lead over small models is a frozen pretrained Chronos-2 encoder with a ~73k-weight adapter, 9.97 / 11.16 on FD001 / FD002 over ten seeds, whose authors name distillation as future work (review 4.7; listed there as our first follow-up experiment on 2026-10-06 and not taken up when the teacher failed).
+- **Status:** Approved by Yash (option 1); plan to be drafted for approval.
+
+### D-046 — Route A (Amendment C, §19) approved; Route B not taken for now
+- **What:** Yash approved §19 as drafted. Route B (frozen Chronos-2 teacher) is not taken now because it "still has variables that we might only discover on the fly" (no released code to reproduce review 4.7, unmeasured embedding cost, the age confound, unresolved pretraining-data question; N-075).
+- **Order:** code and unit tests for §19.7 → results shown to Yash → Kaggle run (190 runs, validation only) → decision rule §19.5 applied as written.
+- **Status:** Approved.
+
+### D-047 — Correction to F-017 (flagged in D-044)
+- **What:** F-017's sentence "so the tree is if anything under-fitted; it would not get worse with a higher cap" is withdrawn: it was never tested. What stands is the measurement only: the GBT's 500-round cap was reached in at least one FD001 seed (median best round 340). Whether a higher cap changes the tree's error is unknown. F-017 itself is left as written (append-only log); this entry supersedes that sentence.
+- **Why:** no untested claims in the records (memory rule; Yash, "dont guess anythign at all").
+- **Status:** Done 2026-10-24 IST on Yash's "do the needful" after the item was listed as waiting for their OK.
+
+### F-021 — Amendment C (§19) result: the teacher is not established on either subset (validation only)
+- **Run:** kernel `ashdev07/rulkd-teacher-1` v1, pushed 2026-10-24 03:25 IST, COMPLETE by 11:09; 80 unit tests passed on the T4 (incl. the 4 GPU-only); 190 runs in 170.9 min; checks in verification record §8.15. No test file opened.
+- **§19.5 decision (seeds 1–5, validation RMSE):**
+
+| Subset | T mean (sd) | S* mean (sd) | margin needed | T lead over S* | T better than S* | Verdict |
+|---|---|---|---|---|---|---|
+| FD001 | 13.872 (0.890) | A 13.508 (0.644) | 0.644 | −0.364 | 1 of 5 | not established |
+| FD002 | 15.249 (0.430) | D 14.706 (0.475) | 0.475 | −0.543 | 0 of 5 | not established |
+
+- **Every student size (T lead; seeds T better; §14 "nothing to distil"):** FD001 D +0.541 (3/5, applies), A −0.364 (1/5, applies), B +0.923 (3/5, applies), C −0.332 (2/5, applies); FD002 D −0.543 (0/5, applies), A −0.257 (1/5, applies), B +0.150 (3/5, applies), C +0.374 (4/5, does not apply: lead 0.374 > C's sd 0.227).
+- **Gain from the wider search vs the §7 settings (same seeds 1–5):** T −2.141 / −2.729 (FD001 / FD002), A −1.441 / −1.812, B −0.622 / −0.670, C −1.158 / −0.646, D +0.279 (worse) / −0.412. The teacher gained the most; T's deficit to the best student shrank from −1.879 to −0.364 (FD001; §7 best student D) and from −2.860 to −0.543 (FD002; §7 best D).
+- **Chosen settings:** in `results/configs_frozen_teacher.json` (SHA-256 file alongside). T: FD001 lr 1e-3, dropout 0.1, wd 1, noise 0.2; FD002 lr 1e-3, dropout 0.3, wd 1, noise 0.2. Weight decay 1 was chosen for 6 of 10 cells and noise for 9 of 10 (FD002 C has none).
+- **Curves (seeds 1–5):** T best epoch FD001 {7, 15, 46, 106, 5}, FD002 {13, 26, 35, 28, 20} (§7: epoch 3–4, N-074); validation at the last epoch above the best by 1.59 / 0.74 on average. D best epoch FD001 {92, 158, 119, 128, 127}, FD002 {89, 35, 31, 102, 54}. Clean-input training RMSE: T 10.18 / 14.95, best student 11.88 (A) / 14.51 (D).
+- **§19.6 expectations checked:** FD002 not established — as expected; FD001 not established — as expected ("more likely no"); "students gain ≤ 0.5 for C, D" — wrong for C on both subsets (1.16, 0.65) and for D on FD001 (D got 0.28 worse); right for D on FD002 (0.41).
+- **What follows (§19.5, as written):** "Not established → Route A's answer is no, reported as such; the choice of Route B (D-045) is Yash's decision."
+- **Not tested here:** test accuracy; whether any other teacher kind (Route B) would lead; why the wider search helped the teacher most (no cause is claimed).
+
+### D-048 — Amendment D (§20) drafted: extend the §19 search past its edges, choose on three seeds
+- **What:** Yash asked to "begin" the follow-up suggested after N-078. Drafted `training-protocol.md` §20 (DRAFT, not in force): from each model's §19 setting, one pass over noise → weight decay → learning rate → dropout, extending only the settings at an edge of the §19 range, along fixed ladders (noise to 0.8, wd to 10, lr to 5e-3 or down to 3e-5, dropout to 0.7 or down to 0), accepting a step only if the seeds 0–2 mean improves; settings frozen and hashed; confirmation on seeds 6–10 (and the §19 setting on seeds 6–10 for every model that changed); §19.5 rule unchanged. At most 280 runs, ≤ 14.7 GPU-hours if all ran 200 epochs.
+- **Why:** §19's verdict holds only for its searched range: every chosen setting sits on an edge, and `T`'s error was still falling at the noise edge (N-078); one-seed selection was noisy.
+- **Alternatives considered:** re-run the whole §19 grid on three seeds (280 more runs before any extension; rejected as cost without addressing the edges); a full grid over the extended ladders (thousands of runs; rejected); Route B (left to Yash, §19.5).
+- **Status:** DRAFT for Yash's approval; no code written, nothing run.
+
+### D-049 — §20 approved; run it through to the result without further stops
+- **What:** Yash (2026-10-24, after the §20 draft): "bud do anything just get this shit done, others might have also had this overfitting problem, how tf we are so lost". Taken as approval of §20 as drafted (protocol v1.5) and as the go-ahead to build, check, push and analyse without waiting for another sign-off. Checks are kept (code review, unit tests, CPU rehearsal, independent re-derivation) because a wrong verdict would cost more than the time.
+- **On "others had this problem":** from sources already read in full — in the RUL distillation papers where the teacher clearly beats the student, the student alone was untuned or a weaker architecture (synthesis §1 items 1, 8; reviews 1.1, 1.3); the one study with a tuned matched student and seeds found a 0.37 gap (1.6); review 1.3's Transformer teacher was 1.7–3.8 worse than its LSTM teacher. No new claim.
+- **Status:** Approved.
+
+### F-022 — Amendment D (§20) result: the teacher is still not established on either subset (validation only)
+- **Run:** `ashdev07/rulkd-extend-1` v1 (Tesla T4), "done: 203 new runs in 170.1 min" = 41 ladder steps × 3 seeds (123 runs, bound 180) + 80 confirmation runs on seeds 6–10 (6 of 10 models changed). No run hit the 200-epoch cap. Checks: verification §8.17.
+- **Chosen settings (seeds 0–2 mean, start → chosen):** FD001 `T` lr 1e-3→3e-3, noise 0.2→0.5 (13.471→12.367); `A` noise 0.3, dropout 0.0 (12.840→12.161, dropout at ladder end); `B` wd 3 (14.674→14.363); `C` lr 2e-3 (12.982→12.726); `D` unchanged. FD002 `T` lr 2e-3, noise 0.3 (15.407→15.380); `B` lr 5e-3, noise 0.5, dropout 0.0 (15.714→15.053, lr and dropout at ladder ends); `D`, `A`, `C` unchanged.
+- **§19.5 on seeds 6–10:**
+
+| Subset | `T` mean (sd) | `S*` | `S*` mean (sd) | Margin | `T` lead | `T` wins | Verdict |
+|---|---|---|---|---|---|---|---|
+| FD001 | 13.405 (0.458) | `A` | 13.486 (0.622) | 0.622 | +0.081 | 3/5 | not established |
+| FD002 | 16.343 (0.646) | `B` | 15.922 (0.381) | 0.381 | −0.420 | 1/5 | not established |
+
+- **Per student, seeds 6–10 (`T` lead, wins):** FD001 `D` +0.613 4/5, `A` +0.081 3/5, `B` +2.535 5/5, `C` +0.656 5/5. FD002 `D` −0.224 2/5, `A` +0.139 4/5, `B` −0.420 1/5, `C` +0.378 5/5.
+- **Extension gain measured on seeds 6–10 (new − §19 setting):** FD001 `T` −0.240, `A` −0.142, `B` +1.510 (one seed 19.59, stopped at epoch 40), `C` +0.412; FD002 `T` −0.304, `B` −0.601. On seeds 0–2 the same changes had gained −1.104, −0.679, −0.311, −0.256, −0.027, −0.661. Two of six changes chosen on seeds 0–2 were worse on seeds 6–10. Observation only; no cause tested.
+- **Seeds 6–10 vs 0–2:** on FD002 every model's seeds 6–10 mean is 0.87–1.26 higher than its seeds 0–2 mean (splits are redrawn per seed). Observation only.
+- **§20.6 expectations:** FD001 uncertain → not established (closest result so far: first positive lead over `S*`, 0.081 against a 0.622 margin); FD002 "uncertain, more likely no" → no; `T`'s noise extension accepted on FD001 (0.3, 0.5) and FD002 (0.3) — as expected.
+- **Status:** Recorded. Next step not decided; for Yash (§19.5 outcomes: Route B, or other).
+### D-050 — Amendment E (§21): age control before any Chronos-2 work; approved
+- **What:** Yash (2026-10-24), quoting my recommendation: "Before any Chronos-2 work, run one cheap check with no foundation model: train our tuned students on their own, with and without the engine's cycle number as an extra input. That takes a few GPU-hours. go forward with this". Written as §21 (protocol v1.6) before any code or run; carried through without further stops (memory: autonomy on approved work), all checks kept.
+- **Choices made in writing §21 (mine, recorded so they can be challenged):** students only (as asked), at their §20 settings without re-tuning; seeds 6–10 so the without-age runs already exist; cycle number z-scored with training-split statistics; no noise on that channel; decision margin and win count as §19.5.
+- **Alternatives not taken:** full-history input (changes the model, not a control); re-tuning with age (40 → hundreds of runs); adding `T` (not asked; cheap, can follow).
+- **Status:** Approved.
+### F-023 — Amendment E (§21) result: the cycle number materially helps the best student on both subsets (outcome E1; validation only)
+- **Run:** `ashdev07/rulkd-age-1` v1 (Tesla T4), "99 passed", "done: 40 new runs in 31.3 min"; no run hit the 200-epoch cap. Checks: verification §8.19.
+- **§21.4 on seeds 6–10 (without → with the cycle number; Δ = improvement):**
+
+| Subset | Student | Without (sd) | With (sd) | Δ | Margin | Wins with | Materially helps |
+|---|---|---|---|---|---|---|---|
+| FD001 | `D` | 14.018 (0.786) | 14.293 (1.475) | −0.275 | 0.786 | 2/5 | no |
+| FD001 | **`A` = `S*`** | 13.486 (0.622) | 12.440 (0.539) | +1.046 | 0.622 | 5/5 | **yes** |
+| FD001 | `B` | 15.939 (2.156) | 15.872 (3.719) | +0.067 | 2.156 | 4/5 | no |
+| FD001 | `C` | 14.061 (0.575) | 13.174 (1.302) | +0.887 | 0.575 | 3/5 | no |
+| FD002 | `D` | 16.119 (0.593) | 15.001 (0.574) | +1.118 | 0.593 | 5/5 | yes |
+| FD002 | `A` | 16.481 (0.634) | 15.136 (0.579) | +1.345 | 0.634 | 5/5 | yes |
+| FD002 | **`B` = `S*`** | 15.922 (0.381) | 15.004 (0.673) | +0.919 | 0.381 | 5/5 | **yes** |
+| FD002 | `C` | 16.720 (0.785) | 15.794 (0.971) | +0.926 | 0.785 | 5/5 | yes |
+
+- **Outcome (§21.4): E1 on FD001 and FD002.** The engine's age is information our windowed students lack. Per §21.4, Route B must compare any full-history teacher with students given the cycle number, and such a teacher counts as established only if it beats them by the §19.5 margin.
+- **For information (not a decision; §21.4):** the age-given students against the §20 `T` (which has no cycle number): FD001 `A` with age 12.440 vs `T` 13.405 (`T` wins 0/5); FD002 every age-given student is better than `T` by 0.55–1.34 (`T` wins 0–1/5). Not a like-for-like teacher comparison: `T` was not given the cycle number.
+- **§21.5 expectations:** both "uncertain" → E1 on both.
+- **Not tested:** whether age helps `T`; other encodings of age; re-tuning with age; test accuracy; anything about Chronos-2.
+- **Status:** Recorded. Next step for Yash.
+### D-051 — Amendment F (§22): give the teacher the cycle number too; approved
+- **What:** after reporting F-023 I proposed: "The cheapest informative follow-up is to rerun the teacher with the age input too, about 10 runs and well under an hour ... Want me to draft that as the next amendment?" Yash (2026-10-24): "okay continue". Written as §22 (protocol v1.7) before any code or run; carried through without further stops (memory: autonomy on approved work), all checks kept.
+- **Choices made in writing §22 (mine, recorded so they can be challenged):** `T` at its §20 setting without re-tuning (as the students in §21); seeds 6–10 so the students' age runs already exist; `S*` chosen among the age-given students (like for like), which on the §21 numbers is `A` on FD001 and `D` on FD002 (15.001 vs `B` 15.004); rule computed by the unchanged §19.5 code.
+- **Alternatives not taken:** re-tuning `T` with age (hundreds of runs, and the students were not re-tuned either); comparing with the §21 `S*` chosen without age (not like for like).
+- **Status:** Approved.
+### F-024 — Amendment F (§22) result: with the cycle number on both sides, the teacher is still not established on either subset (outcome F2; validation only)
+- **Run:** `ashdev07/rulkd-tage-1` v1 (Tesla T4), "103 passed", "restored 873 result files", "done: 10 new runs in 10.8 min"; no run hit the 200-epoch cap. Checks: verification §8.21.
+- **§22.4 (the §19.5 rule on the age arm), seeds 6–10:**
+
+| Subset | `T` with age (sd) | `S*` with age (sd) | Lead of `T` | Margin | `T` wins | Outcome |
+|---|---|---|---|---|---|---|
+| FD001 | 12.925 (0.543) | `A` 12.440 (0.539) | −0.485 | 0.539 | 2/5 | **F2, not established** |
+| FD002 | 15.270 (0.946) | `D` 15.001 (0.574) | −0.269 | 0.574 | 2/5 | **F2, not established** |
+
+- **`T`'s lead over every age-given student:** FD001 `D` +1.368 (5/5), `A` −0.485 (2/5), `B` +2.947 (4/5), `C` +0.249 (2/5); FD002 `D` −0.269 (2/5), `A` −0.134 (2/5), `B` −0.266 (2/5), `C` +0.524 (5/5). The §14 label "nothing to distil" applies to every student on both subsets (lead not above the student's sd).
+- **For information, `T`'s gain from the cycle number (§21.4 quantities):** FD001 13.405 → 12.925, Δ +0.479, margin 0.458, 5/5 (materially helps); FD002 16.343 → 15.270, Δ +1.073, margin 0.646, 5/5 (materially helps). The age input helps the teacher too, by about as much as or less than the best students.
+- **Meaning, within what was tested:** giving both sides the engine's age does not produce a teacher better than its best student; Route A's answer (F-021, F-022) stands with the age input. Not tested: re-tuning with age, other encodings of age, full history, test accuracy (§22.7).
+### D-052 — Amendment G (§23): the §19–§22 chain on FD003; approved
+- **What:** after F-024 I offered three options (accept the result; Route B; a harder subset such as FD003/FD004) and leaned to the first, possibly with the third as a check of generality. Yash (2026-10-25): "yes, lets go for fd003 - make sure this has no loose ends at all". Written as §23 (protocol v1.8) before any code or run; carried through without further stops (memory: autonomy on approved work), all checks kept.
+- **Choices made in writing §23 (mine, recorded so they can be challenged):** the whole chain, not one stage — search (§19), extension (§20), age arm for every model (§21/§22) — so FD003 gets every test FD001/FD002 got; same seeds (0, 1–5, 0–2, 6–10) and rules; same 14 sensors although `s10` varies on FD003 (correlation −0.50 with the label): adding it would change the inputs, not test generality, and both sides get the same inputs; the age arm at the step-2 settings, not re-tuned (as §21/§22).
+- **Alternatives not taken:** FD004 now (Yash named FD003); adding `s10` (listed in §23.8 as a follow-up); a separate test-set evaluation (the test set stays closed).
+- **Status:** Approved.
+### F-025 — Amendment G (§23) result on FD003: without the cycle number the teacher is not established (G2); with it on both sides it is (H1) (validation only)
+- **Run:** `ashdev07/rulkd-fd003-1` v1 (Tesla T4), "109 passed", "restored 0 result files", "done: 233 new runs in 139.9 min"; 2 of 233 runs reached the 200-epoch cap, both seed-0 search trials at learning rate 1e-4 (`B` dropout 0.5: 13.949, best epoch 198; `D` dropout 0.1: 11.509, best epoch 183), neither chosen; no confirmation or age run reached it. Checks: verification §8.23.
+- **§23.4 decisions:**
+
+| Rule | `T` (sd) | `S*` (sd) | Lead of `T` | Margin | `T` wins | Outcome |
+|---|---|---|---|---|---|---|
+| §19.5 on seeds 1–5, step-1 settings (information) | 12.806 (0.951) | `D` 12.581 (0.823) | −0.224 | 0.823 | 2/5 | not established |
+| **Primary:** §19.5 on seeds 6–10, step-2 settings | 11.482 (0.594) | `A` 11.342 (0.528) | −0.139 | 0.528 | 2/5 | **G2, not established** |
+| **With age on both sides:** §19.5 on the age arm | 9.530 (0.390) | `D` 10.256 (0.515) | **+0.726** | 0.515 | **5/5** | **H1, established** |
+
+- **`T`'s lead over every student:** without age (step 2) `D` −0.050 (2/5), `A` −0.139 (2/5), `B` +0.674 (4/5), `C` +1.129 (5/5); with age `D` +0.726 (5/5), `A` +0.819 (5/5), `B` +1.471 (5/5), `C` +2.347 (5/5).
+- **Gain from the cycle number (§21.4 quantities, seeds 6–10):** `T` 11.482 → 9.530, Δ +1.951, margin 0.594, 5/5 (materially helps); `D` Δ +1.175 (5/5, materially); `A` Δ +0.993 (4/5, materially; `S*`, so outcome E1); `B` Δ +1.155 (5/5, materially); `C` Δ +0.733 (4/5, below its margin 0.858). On FD003 the age input helped `T` more than any student; on FD001/FD002 it did not (F-024). Why is not tested.
+- **Settings (step 1 → step 2):** `T` lr 1e-3→2e-3, dropout 0.1→0.0, wd 1, noise 0.2; `D` lr 1e-3→5e-3, dropout 0.1, wd 0.1, noise 0.2; `A` lr 1e-3→2e-3, dropout 0.1→0.0, wd 1, no noise; `B` lr 1e-3→5e-3, dropout 0.5, wd 0.1, noise 0.1; `C` dropout 0.1→0.0, lr 1e-3, wd 1, noise 0.1. 21 ladder steps. **Ended at a ladder end:** `T`, `A`, `C` at dropout 0.0 (the floor); **`D` and `B` at learning rate 5e-3, the top of the §20 ladder**, so their learning-rate optimum is not bracketed.
+- **Sanity check:** every step-2 and age run is below half of the constant predictor on every seed (worst 13.602 against 41.2–42.6).
+- **Meaning, within what was tested:** on FD003 validation, with the cycle number given to every model, a teacher better than its best student by the §19.5 margin exists, the first in this study; by §23.4, distillation on FD003 becomes possible and any distillation run is a new section approved by Yash. Without the cycle number the FD001/FD002 result holds on FD003.
+- **Limits of this result (recorded, not tested):** (1) the age arm uses the settings tuned without age, for the teacher and the students alike (§23.8); (2) the best age-given student `D` ended at the top of the learning-rate ladder, so a further-tuned `D` might narrow the 0.726 lead; (3) one set of five seeds; (4) validation only, the test set stays closed; (5) the same 14 sensors (`s10` not added).
+### D-053 — Amendment H (§24): continue the learning-rate ladder for the FD003 students that ended at its top; approved
+- **What:** after F-025 I recommended settling F-025's limit 2 (`D` and `B` at learning rate 5e-3, the top of the §20 ladder) before any distillation work, with going straight to a distillation section as the alternative. Yash (2026-10-25): "continue". Written as §24 (protocol v1.9) before any code or run.
+- **Choices made in writing §24 (mine, recorded so they can be challenged):** selection in the age arm, because H1 is about that arm; the teacher left out, which makes the check conservative against H1; scope by a rule read from the frozen file (learning rate at the ladder top), not by naming models; continuation 1e-2, 2e-2, 3e-2, 5e-2; other settings fixed; the §20.4 acceptance rule unchanged.
+- **Alternatives not taken:** re-tuning every setting of every model with the cycle number (larger, and it changes the teacher too; listed in §24.6); continuing the ladder in the arm without age and re-running both arms (does not judge the setting in the arm H1 is about); going straight to distillation (would rest on an unbracketed comparison).
+- **Status:** Approved.
+### F-026 — Amendment H (§24) result: with the learning rate of `D` and `B` bracketed, the teacher is no longer established on FD003 with the cycle number (I2; validation only)
+- **Run:** `ashdev07/rulkd-fd003lr-1` v1 (Tesla T4), "115 passed", "restored 474 result files", "done: 31 new runs in 13.3 min"; no run reached the 200-epoch cap; none diverged. Checks: verification §8.25.
+- **Ladder (seeds 0–2 with the cycle number):** `D` 5e-3 10.928 → 1e-2 10.912 (accepted) → 2e-2 10.697 (accepted) → 3e-2 10.864 (refused); `B` 5e-3 11.645 → 1e-2 11.596 (accepted) → 2e-2 11.754 (refused). Both learning rates are now bracketed (neither at the end of the continuation).
+- **Seeds 6–10 with the cycle number at the new settings:** `D` 10.256 (sd 0.515) → **10.066 (sd 0.787)**; `B` 11.001 → 10.828.
+- **§24.3 decision:** `T` 9.530 (0.390) against `S*` = `D` 10.066 (0.787): lead **0.536**, margin max(0.3, 0.787) = **0.787**, `T` wins **4/5** → **I2, not established**. Both parts of the margin moved: the lead fell from 0.726 to 0.536 and `D`'s sd rose from 0.515 to 0.787.
+- **`T`'s lead over every student:** `D` +0.536 (4/5), `A` +0.819 (5/5), `B` +1.298 (5/5), `C` +2.347 (5/5). `T` has the lowest mean of all five models; by the §19.5 rule its lead over `D` is not large enough to count as established.
+- **Meaning, within what was tested:** F-025's H1 does not survive the check fixed in §24 before the run: once the best age-given student's learning rate is bracketed, the teacher is not better than it by the §19.5 margin. Across §19–§24 and three subsets, no comparison under its pre-set rule has established a teacher better than its best student. Still not tested: re-tuning every setting of every model with the cycle number (§24.6), more seeds, test accuracy.
+### D-054 — Amendment I (§25): distillation for students with fewer engines, with data and size controls; approved
+- **What:** Yash (2026-10-25): "why dont we double down on this thing then, that student needs less data here"; deadline 72 hours, "we can go full - just make sure this has no assumptions, errors etc". Written as §25 (protocol v2.0) before any code or run.
+- **Choices made in writing §25 (mine, recorded so they can be challenged):** the student alone re-tuned at every fraction with more trials than any distillation arm (the F-004 trap); α, β tuned equally for every teacher (so the controls are not handicapped); reused full-data teachers and students (no re-runs); seeds 0 / 6–10 and the §21.4-style rule (5 seeds, as §20–§24) rather than 10 seeds (compute and the 72-hour deadline); fractions 0.1 / 0.25 / 0.5; scaling statistics from the full split for every arm (as §17), stated as untested.
+- **Alternatives not taken:** 10 confirmation seeds (about double the compute); two students only; self-distillation at f; tuning beyond the §19 grid at each fraction; recomputing scaling from the f engines (changes the teacher's inputs).
+- **Status:** Approved.
+### F-027 — Amendment I (§25) validation result: distillation from the full-data teacher helps students trained on fewer engines; the help comes from the teacher's extra engines, not its size (validation only; recorded before the §25.6 test read)
+- **Runs:** kernels `ashdev07/rulkd-fewer-fd001` / `-fd002` / `-fd003` v1 (Tesla T4; "124 passed" in each; "restored 1370 result files" in each): "done: 948 new runs in 297.2 / 572.1 / 243.8 min"; 2,844 runs, all on the GPU, budget 200 / 20, none diverged. Checks: verification §8.27.
+- **Q1, summary statement (§25.5; 12 cells per fraction = 3 subsets × 4 students; zero "hurts" anywhere in the 216 effect cells):**
+
+| Fraction | `kd_out` from `T_full`: helps | `kd_attn` from `T_full`: helps | Statement |
+|---|---|---|---|
+| 0.10 | 5 / 12 | **8 / 12** | written for `kd_attn` only |
+| 0.25 | **11 / 12** | **11 / 12** | written for both |
+| 0.50 | **7 / 12** | **7 / 12** | written for both |
+
+  By subset (primary arms, helps of 8): FD001 2 / 8 / 5; FD002 8 / 8 / 4; FD003 3 / 6 / 5 at 0.10 / 0.25 / 0.50.
+- **Size of the effect (primary arms, mean Δ over 12 cells, RMSE cycles):** `kd_attn` 3.39 / 3.29 / 1.19; `kd_out` 2.45 / 3.07 / 1.03 at 0.10 / 0.25 / 0.50 (smallest cell Δ 0.18–1.00).
+- **Q4, share of the data gap recovered (median over cells with a gap ≥ m):** `kd_attn` 0.38 / 0.78 / 0.82; `kd_out` 0.14 / 0.86 / 0.71 (12 / 12 / 9 cells with a gap). Mean students-alone RMSE, 0.10 / 0.25 / 0.50 / full data: FD001 23.19 / 17.90 / 15.78 / 14.38; FD002 22.53 / 18.56 / 17.33 / 16.31; FD003 24.70 / 18.41 / 13.66 / 11.89.
+- **Q2, data control (`T_full` vs `T_f`, same loss, 12 cells each):** `T_full` better in 4 / 9 / 8 (`kd_attn`) and 4 / 9 / 4 (`kd_out`) cells at 0.10 / 0.25 / 0.50; the fraction teacher better in **0** cells. Distillation from `T_f` helps in 0 / 1–2 / 1 of 12 cells. **The help comes from the teacher having seen more engines.**
+- **Q3, size control (`T_full` vs `S_full`, same loss):** no detectable difference in 10–12 of 12 cells at every fraction and type; `T_full` better in at most 1 cell, `S_full` better in at most 2. Distillation from `S_full` helps in 6–9 of 12 cells. **A teacher of the student's own size trained on all engines does about as well as the 103k teacher.**
+- **Padding (F-018):** on validation windows ending at cycle ≥ 30, the primary verdicts agree in 69 of 72 cells (46 helps in both); the re-scored weights reproduce every stored validation RMSE within 1e-3 (asserted).
+- **Runs at the 200-epoch cap:** 175 (89 seed-0 selection trials at lr 1e-4 / 3e-4; 86 confirmation runs, of which 82 distillation arms and 4 `alone`). A capped run keeps its best epoch, so more epochs could only have lowered its RMSE: the cap can only have understated the distillation arms (and 4 alone runs).
+- **Meaning, within what was tested:** on C-MAPSS validation, when a student is trained on 10–50% of the engines, distilling from a teacher trained on all engines makes it more accurate, recovering a large part of the accuracy lost (median 71–86% at 25–50%); a teacher trained on the same few engines gives no such help, and a teacher as small as the student gives about the same help as the large one. What transfers is knowledge of engines the student never saw, not capacity. Not yet: test accuracy (§25.6, next); scaling statistics from the fraction alone, more seeds, the cycle number (§25.9).
+### F-028 — Amendment I (§25.6) test result, read once: distillation from the full-data teacher helps students with fewer engines on the test set too (`results/fewer_test_*`)
+- **Read:** `python -m rulkd.fewer_test --out ../results --confirm-validation-recorded`, 2026-10-26, after F-027 was recorded; 1,380 runs scored (last window of every test engine, `data.prepare_test` of each run's seed), none missing. A first call with `python -P -m` stopped before importing anything (module not found; no test file opened, nothing written).
+- **Q1 summary on test (12 cells per fraction; zero "hurts" for every `T_full` and `S_full` arm):**
+
+| Fraction | `kd_out` from `T_full`: helps | `kd_attn` from `T_full`: helps | Statement |
+|---|---|---|---|
+| 0.10 | 5 / 12 | **7 / 12** | written for `kd_attn` |
+| 0.25 | **11 / 12** | **11 / 12** | written for both |
+| 0.50 | 6 / 12 | **8 / 12** | written for `kd_attn` (`kd_out` one cell short) |
+
+- **Effect and gap recovered on test (primary arms):** mean Δ `kd_attn` 3.17 / 3.75 / 1.06, `kd_out` 2.30 / 3.28 / 0.68; median share recovered `kd_attn` 0.41 / 0.76 / 0.56, `kd_out` 0.18 / 0.78 / 0.36 at 0.10 / 0.25 / 0.50.
+- **Mean test RMSE over the four students (alone → `kd_attn` from `T_full`; full-data alone):** FD001 24.39 → 22.11, 20.62 → 16.59, 18.22 → 16.83 (full data 16.13); FD002 20.62 → 15.85, 16.64 → 15.01, 15.51 → 14.75 (14.41); FD003 26.73 → 24.27, 21.89 → 16.30, 15.89 → 14.86 (14.36).
+- **Q2 on test:** `T_full` better than `T_f` in 6 / 11 / 8 (`kd_attn`) and 4 / 10 / 5 (`kd_out`) of 12 cells; `T_f` better in 0. Distillation from `T_f` helps in 0–2 cells per fraction and hurts in 2 (FD002 `C`, 0.10, both losses).
+- **Q3 on test:** no detectable difference between `T_full` and `S_full` in 8–12 of 12 cells; `T_full` better in at most 2, `S_full` better in at most 2.
+- **Checks:** every test verdict recomputed from `fewer_test_runs.csv` without `rulkd`: 0 mismatches in 216 (verification §8.28).
+- **Meaning:** the validation result (F-027) holds on the test set with the same pattern: the full-data teacher's knowledge of engines the student never saw is what helps; a same-fraction teacher does not help; teacher size does not matter. Limits as F-027 (§25.9).

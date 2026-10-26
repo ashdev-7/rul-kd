@@ -1,0 +1,55 @@
+{
+ "datasets": [
+  "FD003"
+ ],
+ "max_epochs": 200,
+ "models": [
+  "T",
+  "D",
+  "A",
+  "B",
+  "C"
+ ],
+ "patience": 20,
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "settings": {
+  "FD003": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": null,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.5,
+    "lr": 0.001,
+    "noise": 0.1,
+    "wd": 0.1
+   },
+   "C": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.1,
+    "wd": 1.0
+   },
+   "D": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 0.1
+   },
+   "T": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   }
+  }
+ }
+}

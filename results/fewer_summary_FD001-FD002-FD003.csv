@@ -1,0 +1,19 @@
+frac,arm,cells,helps,hurts,no_difference,statement
+0.1,kd_out_T_full,12,5,0,7,
+0.1,kd_attn_T_full,12,8,0,4,distillation helps students with fewer engines
+0.1,kd_out_T_f,12,0,0,12,
+0.1,kd_attn_T_f,12,0,0,12,
+0.1,kd_out_S_full,12,6,0,6,
+0.1,kd_attn_S_full,12,8,0,4,
+0.25,kd_out_T_full,12,11,0,1,distillation helps students with fewer engines
+0.25,kd_attn_T_full,12,11,0,1,distillation helps students with fewer engines
+0.25,kd_out_T_f,12,1,0,11,
+0.25,kd_attn_T_f,12,2,0,10,
+0.25,kd_out_S_full,12,8,0,4,
+0.25,kd_attn_S_full,12,9,0,3,
+0.5,kd_out_T_full,12,7,0,5,distillation helps students with fewer engines
+0.5,kd_attn_T_full,12,7,0,5,distillation helps students with fewer engines
+0.5,kd_out_T_f,12,1,0,11,
+0.5,kd_attn_T_f,12,1,0,11,
+0.5,kd_out_S_full,12,6,0,6,
+0.5,kd_attn_S_full,12,6,0,6,

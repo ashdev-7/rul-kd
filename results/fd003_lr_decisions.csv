@@ -1,0 +1,2 @@
+dataset,teacher_mean,teacher_sd,best_student,best_student_mean,best_student_sd,margin,teacher_lead,teacher_wins,verdict,rule,outcome
+FD003,9.530263675130618,0.38974501643937554,D,10.065778389158245,0.7869103025087836,0.7869103025087836,0.5355147140276273,4,teacher not established,"24.3 primary: 19.5 on the age arm, in-scope students at their section 24 settings",I2

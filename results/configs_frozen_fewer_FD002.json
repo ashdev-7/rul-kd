@@ -1,0 +1,790 @@
+{
+ "alphas": [
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "betas": [
+  0.1,
+  0.3,
+  1.0,
+  3.0
+ ],
+ "dataset": "FD002",
+ "fractions": [
+  0.1,
+  0.25,
+  0.5
+ ],
+ "full": {
+  "A": {
+   "dropout": 0.1,
+   "lr": 0.0003,
+   "noise": 0.2,
+   "wd": 1.0
+  },
+  "B": {
+   "dropout": 0.0,
+   "lr": 0.005,
+   "noise": 0.5,
+   "wd": 0.1
+  },
+  "C": {
+   "dropout": 0.3,
+   "lr": 0.001,
+   "noise": null,
+   "wd": 0.1
+  },
+  "D": {
+   "dropout": 0.1,
+   "lr": 0.001,
+   "noise": 0.2,
+   "wd": 0.01
+  },
+  "T": {
+   "dropout": 0.3,
+   "lr": 0.002,
+   "noise": 0.3,
+   "wd": 1.0
+  }
+ },
+ "kd": {
+  "0.1": {
+   "A": {
+    "S_full": {
+     "alpha": 1.0,
+     "beta": 3.0
+    },
+    "T_f": {
+     "alpha": 0.5,
+     "beta": 0.1
+    },
+    "T_full": {
+     "alpha": 0.75,
+     "beta": 1.0
+    }
+   },
+   "B": {
+    "S_full": {
+     "alpha": 1.0,
+     "beta": 0.1
+    },
+    "T_f": {
+     "alpha": 0.5,
+     "beta": 1.0
+    },
+    "T_full": {
+     "alpha": 1.0,
+     "beta": 1.0
+    }
+   },
+   "C": {
+    "S_full": {
+     "alpha": 1.0,
+     "beta": 1.0
+    },
+    "T_f": {
+     "alpha": 1.0,
+     "beta": 0.3
+    },
+    "T_full": {
+     "alpha": 1.0,
+     "beta": 3.0
+    }
+   },
+   "D": {
+    "S_full": {
+     "alpha": 1.0,
+     "beta": 1.0
+    },
+    "T_f": {
+     "alpha": 0.5,
+     "beta": 0.1
+    },
+    "T_full": {
+     "alpha": 1.0,
+     "beta": 3.0
+    }
+   }
+  },
+  "0.25": {
+   "A": {
+    "S_full": {
+     "alpha": 0.75,
+     "beta": 3.0
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 0.1
+    },
+    "T_full": {
+     "alpha": 0.5,
+     "beta": 3.0
+    }
+   },
+   "B": {
+    "S_full": {
+     "alpha": 1.0,
+     "beta": 3.0
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 3.0
+    },
+    "T_full": {
+     "alpha": 0.5,
+     "beta": 3.0
+    }
+   },
+   "C": {
+    "S_full": {
+     "alpha": 1.0,
+     "beta": 1.0
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 1.0
+    },
+    "T_full": {
+     "alpha": 0.75,
+     "beta": 1.0
+    }
+   },
+   "D": {
+    "S_full": {
+     "alpha": 0.75,
+     "beta": 1.0
+    },
+    "T_f": {
+     "alpha": 0.5,
+     "beta": 0.3
+    },
+    "T_full": {
+     "alpha": 0.75,
+     "beta": 3.0
+    }
+   }
+  },
+  "0.5": {
+   "A": {
+    "S_full": {
+     "alpha": 0.75,
+     "beta": 0.1
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 0.1
+    },
+    "T_full": {
+     "alpha": 0.5,
+     "beta": 1.0
+    }
+   },
+   "B": {
+    "S_full": {
+     "alpha": 0.5,
+     "beta": 0.3
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 0.1
+    },
+    "T_full": {
+     "alpha": 0.5,
+     "beta": 1.0
+    }
+   },
+   "C": {
+    "S_full": {
+     "alpha": 0.5,
+     "beta": 1.0
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 0.1
+    },
+    "T_full": {
+     "alpha": 0.75,
+     "beta": 1.0
+    }
+   },
+   "D": {
+    "S_full": {
+     "alpha": 0.5,
+     "beta": 3.0
+    },
+    "T_f": {
+     "alpha": 0.25,
+     "beta": 0.3
+    },
+    "T_full": {
+     "alpha": 0.5,
+     "beta": 1.0
+    }
+   }
+  }
+ },
+ "max_epochs": 200,
+ "patience": 20,
+ "search": {
+  "0.1": {
+   "A": {
+    "full": {
+     "dropout": 0.1,
+     "lr": 0.0003,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "full_val": 23.33114364379276,
+    "grid_val": 22.30027736109375,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "B": {
+    "full": {
+     "dropout": 0.0,
+     "lr": 0.005,
+     "noise": 0.5,
+     "wd": 0.1
+    },
+    "full_val": 21.53722220823823,
+    "grid_val": 22.902691372333212,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.1,
+     "wd": 1.0
+    },
+    "use_full": true
+   },
+   "C": {
+    "full": {
+     "dropout": 0.3,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.1
+    },
+    "full_val": 25.876421982871587,
+    "grid_val": 23.38937106054541,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": 0.1,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "D": {
+    "full": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 0.01
+    },
+    "full_val": 23.784508829858304,
+    "grid_val": 23.03546708724032,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "T": {
+    "full": {
+     "dropout": 0.3,
+     "lr": 0.002,
+     "noise": 0.3,
+     "wd": 1.0
+    },
+    "full_val": 22.09054444804434,
+    "grid_val": 22.11358121328027,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "use_full": true
+   }
+  },
+  "0.25": {
+   "A": {
+    "full": {
+     "dropout": 0.1,
+     "lr": 0.0003,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "full_val": 18.560552242892314,
+    "grid_val": 18.191033694624252,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "B": {
+    "full": {
+     "dropout": 0.0,
+     "lr": 0.005,
+     "noise": 0.5,
+     "wd": 0.1
+    },
+    "full_val": 18.02388845637292,
+    "grid_val": 17.240762056860653,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "C": {
+    "full": {
+     "dropout": 0.3,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.1
+    },
+    "full_val": 22.223036233985493,
+    "grid_val": 18.888802423966297,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "D": {
+    "full": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 0.01
+    },
+    "full_val": 19.84591931922605,
+    "grid_val": 18.29825522737611,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.1,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "T": {
+    "full": {
+     "dropout": 0.3,
+     "lr": 0.002,
+     "noise": 0.3,
+     "wd": 1.0
+    },
+    "full_val": 20.035447129065115,
+    "grid_val": 20.10021347146058,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "use_full": true
+   }
+  },
+  "0.5": {
+   "A": {
+    "full": {
+     "dropout": 0.1,
+     "lr": 0.0003,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "full_val": 16.616791699389328,
+    "grid_val": 16.32606867782804,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "B": {
+    "full": {
+     "dropout": 0.0,
+     "lr": 0.005,
+     "noise": 0.5,
+     "wd": 0.1
+    },
+    "full_val": 16.426249795940784,
+    "grid_val": 16.171223550385864,
+    "step1": {
+     "dropout": 0.3,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.3,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.3,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "C": {
+    "full": {
+     "dropout": 0.3,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.1
+    },
+    "full_val": 18.91058740179141,
+    "grid_val": 16.48898255574361,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.0001,
+     "noise": null,
+     "wd": 1.0
+    },
+    "use_full": false
+   },
+   "D": {
+    "full": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 0.01
+    },
+    "full_val": 16.388379898983636,
+    "grid_val": 16.2974449478728,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": null,
+     "wd": 0.1
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.001,
+     "noise": 0.2,
+     "wd": 0.1
+    },
+    "use_full": false
+   },
+   "T": {
+    "full": {
+     "dropout": 0.3,
+     "lr": 0.002,
+     "noise": 0.3,
+     "wd": 1.0
+    },
+    "full_val": 16.87254779080052,
+    "grid_val": 18.380022811985185,
+    "step1": {
+     "dropout": 0.1,
+     "lr": 0.0003,
+     "noise": null,
+     "wd": 0.01
+    },
+    "step2": {
+     "dropout": 0.1,
+     "lr": 0.0003,
+     "noise": null,
+     "wd": 1.0
+    },
+    "step3": {
+     "dropout": 0.1,
+     "lr": 0.0003,
+     "noise": 0.2,
+     "wd": 1.0
+    },
+    "use_full": true
+   }
+  }
+ },
+ "seeds": [
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "select_seed": 0,
+ "settings": {
+  "0.1": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.0,
+    "lr": 0.005,
+    "noise": 0.5,
+    "wd": 0.1
+   },
+   "C": {
+    "dropout": 0.1,
+    "lr": 0.0001,
+    "noise": 0.1,
+    "wd": 1.0
+   },
+   "D": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": null,
+    "wd": 1.0
+   },
+   "T": {
+    "dropout": 0.3,
+    "lr": 0.002,
+    "noise": 0.3,
+    "wd": 1.0
+   }
+  },
+  "0.25": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "C": {
+    "dropout": 0.1,
+    "lr": 0.0001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "D": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.1,
+    "wd": 1.0
+   },
+   "T": {
+    "dropout": 0.3,
+    "lr": 0.002,
+    "noise": 0.3,
+    "wd": 1.0
+   }
+  },
+  "0.5": {
+   "A": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "B": {
+    "dropout": 0.3,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 1.0
+   },
+   "C": {
+    "dropout": 0.1,
+    "lr": 0.0001,
+    "noise": null,
+    "wd": 1.0
+   },
+   "D": {
+    "dropout": 0.1,
+    "lr": 0.001,
+    "noise": 0.2,
+    "wd": 0.1
+   },
+   "T": {
+    "dropout": 0.3,
+    "lr": 0.002,
+    "noise": 0.3,
+    "wd": 1.0
+   }
+  }
+ },
+ "students": [
+  "D",
+  "A",
+  "B",
+  "C"
+ ],
+ "teachers": [
+  "T_full",
+  "T_f",
+  "S_full"
+ ]
+}

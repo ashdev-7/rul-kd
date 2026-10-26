@@ -773,3 +773,159 @@ Relationship to `decision-log.md`: that file is the project's formal record (D-/
 - **Direction analysis (for Yash's decision, nothing changed):** proposal premises set against F-016, F-019, F-020. Analytic FLOPs from window 30 to 60 (`costs_families.json`): `D` ×2.87, `A` ×2.37, `LM` ×2.00, `SD` ×1.25, `SA` ×1.05.
 - **Open questions raised:** authorship (the commit author and the proposal's "CPG No. 256" against D-038's sole author); what to do with the old code in the repo; the proposal's reference list [2]–[10] (not yet read).
 - **When:** 2026-10-23 IST. **Where:** this note; no project file changed.
+
+### N-073 — Repository replaced with this study (D-043)
+- **What we did:** README rewritten for the current state (no results claimed beyond the logs; every command checked against the scripts' options); `.gitignore` gains `downloads/` and `LICENSE`; `.gitattributes` `* -text`. Made the project folder a git repo on top of `origin/master` (`git reset` to the old commit without touching files, then `git add -A`), committed `ea2bcf4` "feat: replace the earlier attempt with the pre-registered KD study", pushed `14602f6..ea2bcf4` (no force).
+- **What we found / checked:** 4,449 tracked files (4,408 in `results/`); all 141 old files removed, none left; no PDF, data, archive, Kaggle download or licence staged; secret scan of the project found only the word "token" in model code and notes; files stored byte-for-byte (`training-protocol.md`, `test_metrics.csv` kept CRLF, frozen JSON LF), so recorded SHA-256 values hold.
+- **Why this way:** a normal commit keeps the old attempt recoverable at `14602f6`; `* -text` because git's line-ending conversion would change the bytes of files whose hashes are recorded.
+- **Alternatives and why not:** force-push of a fresh history (loses the old commit); a separate repo (Yash asked to replace).
+- **Open:** licence (MIT file exists locally, not committed); author list may change later.
+- **When:** 2026-10-23 IST. **Where:** `github.com/ashdev-7/rul-kd`, `README.md`, `.gitignore`, `.gitattributes`.
+
+### N-074 — Over-fitting looked at directly (main grid, seed 0 learning curves)
+- **What we did:** read the per-epoch history of the seed-0 final `alone` runs of `T` and `D` (both subsets) and the ten-seed means of `train_rmse_eval`, `val_rmse`, `best_epoch` (Yash asked about over-fitting).
+- **What we found (measured):** `T` FD001 validation falls to 14.1 at epoch 4 then rises to 17.0 by epoch 14 while training RMSE (dropout on) falls 13.8 → 6.2; `T` FD002 validation is lowest at epoch 3 (17.7) and rises to 20.4 while training falls to 8.1. `D` training and validation fall together to the end (FD001 validation 12.7–13.0 over the last 10 epochs; best epochs of the 10 seeds 34–60, so some stop at the 60-epoch cap). Ten-seed train/val gap (dropout off): `T` 4.94 / 3.27, `D` 2.07 / 1.05 (FD001 / FD002). This is over-fitting by its definition (validation error rising while training error falls), for `T` and `A`; early stopping keeps `T`'s epoch-3–4 weights.
+- **Not tested:** whether stronger regularisation than §7 offered (dropout > 0.3, weight decay > 1e-2, noise or augmentation, smaller learning rate with longer training) would give a teacher better than the students; whether `D` would improve with more than 60 epochs.
+- **When:** 2026-10-23 IST. **Where:** run JSONs in `results/` (`history`, `train_rmse_eval`).
+
+### N-075 — Route A drafted (§19, DRAFT); Route B feasibility checked (no training)
+- **What we did:** (1) wrote `training-protocol.md` §19 "Amendment C (DRAFT)": 14-trial wider search (lr × dropout up to 0.5; weight decay 0.1, 1; input noise σ 0.05–0.2; 200 epochs, patience 20) for `T` and all students alike, seed 0; confirmation on fresh seeds 1–5; decision rule fixed in advance; 190 GPU runs; no test read. Sources for each choice checked in the reviews (1.2, 1.3, 1.4, 1.11, 2.1, 3.3, 6.5). (2) Route B checks from primary pages (Hugging Face model card `amazon/chronos-2`; GitHub `amazon-science/chronos-forecasting` source `chronos2/model.py`, `pipeline.py`, `config.py`; dataset cards `autogluon/chronos_datasets`, `Salesforce/GiftEvalPretrain`; arXiv 2606.11990).
+- **What we found (Route B):**
+  - Chronos-2: 120M parameters, encoder-only, Apache-2.0, weights not gated; multivariate input through group attention; maximum context 8,192 steps.
+  - No embedding method on the pipeline; `Chronos2Model.encode(...)` returns encoder outputs whose `last_hidden_state` has shape (batch, context patches + 1 + output patches, d_model); one row per series, multivariate groups via `group_ids`. Patch size is in the released `config.json` (not read).
+  - Pretraining data: subsets of Chronos Datasets (67 named sets: energy, retail, traffic, weather, M-competitions, synthetic corpora; none named C-MAPSS, turbofan, NASA or prognostics), a subset of GIFT-Eval Pretrain (card lists no individual sources), synthetic data. Contamination not ruled out for the GIFT-Eval part.
+  - arXiv 2606.11990 (El-Ghoussani et al., EUSIPCO 2026) uses Chronos-2 embeddings for RUL on proprietary Nokia data, chronological split, single runs, no code: not evidence for C-MAPSS.
+  - Review 4.7 (Abdouni et al.): code promised, not found by search.
+  - Not measured: compute cost of embedding every trajectory prefix; whether review 4.7's numbers reproduce.
+- **When:** 2026-10-23 IST. **Where:** `training-protocol.md` §19; this note.
+
+### N-076 — §19 code checked end to end on CPU; ready for Kaggle, not pushed
+- **What we did:** finished the local checks of the Route A code (§19, D-046): noise-off equivalence with the committed `train.py`; tests 32–38; full suite; a full rehearsal of `teacher_search` + `teacher_report` with a 1-epoch budget (190 runs, tune → freeze → confirm → restart → report); an independent script that re-derives the tuning choices and the §19.5 decision from the raw JSONs; a check of the notebook's embedded files.
+- **What we found:** everything matched (verification record §8.14): 76 passed / 4 GPU-only skipped; 190 planned = 190 on disk; restart adds 0; 0 mismatches in the independent re-derivation; §7 comparison column exact. The first rehearsal attempt was stopped by Claude Code for low memory after 71 runs; resumed after Yash closed programs (the rehearsal script was changed from "wipe folder" to "resume", so the 71 runs were kept).
+- **Why:** §19 is the founding test of the project (is the teacher better than its students?); a fault in the search or the rule would waste ~11 GPU-hours or, worse, give a wrong verdict.
+- **Alternatives:** push straight to Kaggle and rely on its unit tests — rejected, the GPU tests do not exercise the search/freeze/report path.
+- **Open:** pushing `rulkd-teacher-1` needs Yash's go-ahead (quota refreshed 2026-10-24). Yash said "do the needful" (2026-10-24, about 02:50 IST); the push (`kaggle kernels push -p kaggle/rulkd-teacher-1`) was refused by Claude Code's permission check (external system write), so it was not run and nothing reached Kaggle. On Yash's explicit request it was then pushed at 2026-10-24 03:25 IST (`python -m kaggle kernels push -p kaggle/rulkd-teacher-1`): "Kernel version 1 successfully pushed", https://www.kaggle.com/code/ashdev07/rulkd-teacher-1 — the notebook pushed is the one checked in verification §8.14 (no code changed after the check). One session may hit the 11 h guard; a second version with `--after rulkd-teacher-1` would resume.
+- **When:** 2026-10-24 IST (settings frozen 02:37, rehearsal finished 02:45 per file times; suite 02:46–02:47). **Where:** `verification-record.md` §8.14; scratchpad `rehearse_teacher.py`, `check_rehearsal_independent.py`, `rehearsal_teacher/`, `full_suite.log`.
+
+### N-077 — §19 ran on Kaggle; the teacher is not established (Route A's answer is no)
+- **What we did:** pushed `rulkd-teacher-1` (03:25 IST, Yash's request), downloaded the output (11:09), checked it (verification §8.15), imported it into `results/`, ran `teacher_report`, re-derived everything with the independent script, applied §19.5 as written. Added the measured-compute row to protocol §16 (§19.7 asks for it).
+- **What we found:** F-021. The wider search lowered every model's error, the teacher's most (−2.1 / −2.7), but the best student is still better: FD001 A by 0.36 (T better in 1 of 5 seeds), FD002 D by 0.54 (0 of 5). Under §19.5: not established on both subsets.
+- **Why it matters:** the founding premise (D-045) is still not met with a time-attention Transformer teacher trained from scratch on the same data.
+- **Next (per §19.5):** the choice of Route B is Yash's. Nothing started.
+- **Local watcher:** the status watcher was stopped by Claude Code for low memory after its 03:55 check; not restarted; the run itself was unaffected.
+- **When:** 2026-10-24 IST. **Where:** `decision-log.md` F-021; `verification-record.md` §8.15; `results/teacher_search_*`; `training-protocol.md` §16.
+
+### N-078 — Was Route A carried out properly? Code yes; the search grid did not bracket the teacher's optimum
+- **What we did:** Yash asked whether Route A was implemented properly. Separated the two questions: (1) does the code do what §19 says; (2) did §19's design search well enough. Read the seed-0 trials and chosen settings from `results/teacher_search_trials.csv` and `configs_frozen_teacher.json`.
+- **What we found (measured):**
+  - (1) Code: every check in verification §8.14–8.15 holds (independent re-derivation, plan = disk, noise only in training, 80 tests on GPU). No implementation fault found.
+  - (2) Design: `T`'s chosen setting is at the top edge of the grid in lr (1e-3), weight decay (1) and noise (0.2) on both subsets. In step 3, `T`'s seed-0 validation fell steeply up to the largest noise: FD001 13.98 (no noise) → 13.55 (0.05) → 13.25 (0.1) → 12.19 (0.2); FD002 16.00 → 16.00 → 16.08 → 15.47. The largest weight decay also beat the smaller ones in step 2 (FD002 17.71 → 17.74 → 16.00). All 10 chosen settings have at least one parameter at the top edge of its range (lr 1e-3, dropout 0.5, wd 1 or noise 0.2).
+  - Seed-0 selection is noisy: seed-0 values differ from the seeds 1–5 means by up to 3.1 (FD001 B 11.69 vs 14.79); on FD001 the setting chosen for `D` on seed 0 is worse on seeds 1–5 than its §7 setting (14.41 vs 14.13).
+  - FD002, `T` vs `C`: `T` better in 4 of 5 seeds (lead 0.374), but `D` (985 weights) is better than both `T` (5 of 5) and `C`.
+- **Not claimed:** that a wider range would make `T` better than the students (untested).
+- **When:** 2026-10-24 IST. **Where:** this note; `results/teacher_search_trials.csv`.
+
+### N-079 — §20 (Amendment D) drafted
+- **What we did:** wrote `training-protocol.md` §20 DRAFT (D-048). Measured inputs used: per-epoch times per model from the §19 Kaggle log (`results/teacher_kaggle_log.json`, 190 run lines parsed); maximum ladder steps per cell computed from `configs_frozen_teacher.json` (FD001 T 9, A 9, B 3, C 6, D 1; FD002 T 8, A 6, B 7, C 3, D 8 new values; 60 in all → 180 runs); seed 10 has no run in `results/` (checked), seeds 6–9 have 688 run files from §7/§17/§18.
+- **Why these choices:** start from §19 settings because their seeds 0–2 runs already exist (no cost); one fixed-order pass bounds cost; seeds 6–10 never chose anything in §19/§20; the §19.5 rule kept so the two verdicts are comparable.
+- **Alternatives:** see D-048.
+- **Open:** Yash's approval; then code, tests, rehearsal (§20.7) before any Kaggle push.
+- **When:** 2026-10-24 IST. **Where:** `training-protocol.md` §20; `decision-log.md` D-048.
+
+### N-080 — §20 built, checked, pushed
+- **What we did:** wrote `rulkd/teacher_extend.py`, `rulkd/teacher_extend_report.py`, tests 39–44, builder support; rehearsed on CPU; independent re-derivation; full suite; built and pushed `ashdev07/rulkd-extend-1` v1 at 13:53 IST with `rulkd-teacher-1` attached.
+- **What we found:** one fault in my own code, caught by the rehearsal before any GPU run: the name-bound helper ignored that later ladder steps start from accepted values (verification §8.16). Fixed and re-tested; the extension logic itself was right.
+- **Why the rehearsal matters:** without it the fault would only have shown as a failed plan check after the Kaggle run.
+- **Next:** download when COMPLETE, verify as §8.15, apply §19.5 on seeds 6–10, report.
+- **When:** 2026-10-24 IST. **Where:** `verification-record.md` §8.16.
+
+### N-081 — §20 run downloaded, checked, result
+- **What we did:** kernel COMPLETE at 16:49 IST check; downloaded to `downloads/rulkd-extend-1-v1/`; all checks of verification §8.17 passed; imported 408 files + log into `results/` (byte-identical); ran `teacher_extend_report` and the independent re-derivation — they agree.
+- **What we found:** teacher not established on FD001 (lead +0.081, 3/5 wins, margin 0.622) or FD002 (`B` beats `T` by 0.420). `T` now clearly beats `D`, `B`, `C` on FD001 and `C` on FD002, but not the best student. Some seeds 0–2 gains did not hold on seeds 6–10 (FD001 `B`, `C`).
+- **Why it matters:** two tuning rounds (§19, §20) on the same rule; on FD001 the student `A` (18,625 params) matches `T` (103,489) within seed noise.
+- **Next:** Yash decides the next step (F-022). Nothing committed.
+- **When:** 2026-10-24 IST. **Where:** `decision-log.md` F-022; `results/teacher_extend_report.txt`.
+### N-082 — Search for review 4.7's code (Chronos-2 adapter); none released; two independent Chronos-2 RUL repos read
+- **What we did (2026-10-24, Yash: "look for the papers code, check it super exhaustively"):** searched GitHub (repos, users, the first author's account `ilinii` = Ilias Abdouni, Cerisara's account, the MODAPTO project org), Hugging Face, arXiv, Google Scholar, the PHM Society article page, and web search; re-read the paper's own text; cloned the candidate repos into `scratchpad/ext_repos/` (read only, nothing run).
+- **Official code: not found.** Paper (published 2026-07-03, DOI 10.36001/phme.2026.v9i1.4906): "The code and pre-trained adapter weights to reproduce these experiments will be open-sourced upon publication." The article page has no code link; `ilinii` has 6 repos (5 forks + `Self-Awareness`, 2024, an MLP+LSTM on FD004, no Chronos text in any file); `ilinii` on Hugging Face has 0 models; Cerisara's 124 repos and the Modapto org's repos have none. Not checked (access denied to the fetcher): HAL, Software Heritage, GitLab search; Zenodo inconclusive.
+- **Third-party repos:**
+  - `2682038367-commits/fangjiayu_for_work`: a search-engine summary describes an unofficial re-implementation of 4.7; the repo returns 404 / "Repository not found" to clone. Not read; nothing taken from it.
+  - `alels001/rul-prediction-cmapss-fd001` (bachelor's thesis, FH Dortmund, MIT, read from clone): frozen `amazon/chronos-2` via `Chronos2Pipeline.embed`, whole history zero-pre-padded, 13 sensors, embedding mean-pooled to 768, MLP head; FD001 test (last cycle, official): Chronos-2 RMSE 12.08 (MAE 8.95 ± 0.40, 5 seeds) vs XGBoost on summary features 12.03 (MAE 8.59 ± 0.08), difference not significant (Holm p 0.43); embedding extraction 566 s on a T4. Its table 6.1: XGBoost validation MAE 8.55 with the last 50 cycles vs 6.91 with the full history. Not the 4.7 adapter (pooled, no wide branch), so not a reproduction test of 9.97.
+  - `deshpandetanmay/chronos2-rul-replication` (MIT, Zenodo DOI 10.5281/zenodo.21970342): replicates arXiv 2606.11990, not 4.7; FD001 only, windows of 30, own split (eval on train-file engines); reports the frozen Chronos-2 arm worse than LightGBM by +5.98 RMSE at L = 30 (CI +1.60, +10.07), parity at L = 80; Chronos-2 embeddings measured permutation-equivariant across sensors (one permutation, 32 windows).
+- **Correction to my message to Yash today:** I compared 4.7's 9.97 / 11.16 with our 13.4 / 15.9. Not like for like: theirs is official-test last-cycle RMSE; ours is validation RMSE over every window of held-out engines. No conclusion drawn from that comparison.
+- **Why it matters:** no code → 4.7 would have to be re-implemented from the text; the only independent frozen-Chronos-2 results on C-MAPSS FD001 are at the level of a tree model on summary features, and full-history input helps even a tree model (the age question of review 4.7 item 2).
+- **When:** 2026-10-24 IST. **Where:** this note; `scratchpad/ext_repos/`.
+### N-083 — §21 (age control) written, built, checked, pushed
+- **What we did:** on Yash's "go forward with this" (D-050): wrote §21 (protocol v1.6) before any code; added the optional cycle-number input (`age`) to `data`, `model`, `train`; wrote `rulkd/age_control.py` and tests 45–52; checked the no-age path byte for byte against the code before §21; full suite; 1-epoch CPU rehearsal and an independent re-derivation; built `code/kaggle/rulkd-age-1` and pushed it at 18:37 IST (kernel version 1, `rulkd-extend-1` attached).
+- **What we found:** no fault in the checks (verification §8.18).
+- **Next:** when COMPLETE: download into a new folder, verify as §8.17, import, report, independent check, apply §21.4, report to Yash.
+- **When:** 2026-10-24 IST. **Where:** `training-protocol.md` §21; `verification-record.md` §8.18.
+### N-084 — §21 run downloaded, checked, result (E1 on both subsets)
+- **What we did:** kernel COMPLETE at the 19:33 IST check; the full output download failed repeatedly with an SSL error from `www.kaggleusercontent.com` ("UNEXPECTED_EOF_WHILE_READING"), so I downloaded with `--file-pattern` only what this run produced or the checks need (40 runs × json+pt, sources, tests, frozen files, log), retrying until the CLI exited 0; checks of verification §8.19 passed; imported 80 files + log; report and independent re-derivation agree.
+- **What we found:** F-023 — the cycle number improves the best student by 1.05 (FD001 `A`, 5/5) and 0.92 (FD002 `B`, 5/5), above the margins 0.62 and 0.38; on FD002 all four students gain 0.9–1.3 (5/5 each); on FD001 `D` and `B` do not gain.
+- **Why it matters:** a full-history teacher (Route B) would carry age information our students lack; the Route B comparison must include age-given students (§21.4 E1).
+- **Next:** Yash decides.
+- **When:** 2026-10-24 IST. **Where:** `decision-log.md` F-023; `results/age_control_report.txt`.
+### N-085 — §22 drafted after Yash's "okay continue"
+- **What we did:** wrote §22 (Amendment F, v1.7), §16 row and D-051 before any code or run.
+- **Why:** §21's teacher comparison was not like for like (the teacher had no age input); the study's premise is a teacher better than its students.
+- **Next:** driver `rulkd/teacher_age.py`, tests, rehearsal, push, run, download, check, report.
+- **When:** 2026-10-24 21:25 IST. **Where:** `training-protocol.md` §22; `decision-log.md` D-051.
+### N-086 — §22 built, checked and pushed
+- **What we did:** `rulkd/teacher_age.py`, builder entry, tests 53–56 (one test-file import fixed after the first full run), CPU rehearsal and independent check (verification §8.20); pushed `code/kaggle/rulkd-tage-1` at 21:41 IST (kernel version 1, `rulkd-age-1` attached).
+- **What we found:** no fault in the checks.
+- **Next:** when COMPLETE: download into a new folder, verify as §8.19, import, report, independent check, apply §22.4, report to Yash.
+- **When:** 2026-10-24 IST. **Where:** `training-protocol.md` §22; `verification-record.md` §8.20.
+### N-087 — §22 run downloaded, checked, result (F2 on both subsets)
+- **What we did:** one status check at 22:05 IST after Yash's "continue" (the background poll had been stopped for low memory and was not restarted); kernel COMPLETE; full output downloaded on the first try (939 files) into `downloads/rulkd-tage-1-v1`; checks of verification §8.21 passed; imported 20 run files, 3 report files and the log (`results/tage_kaggle_log.json`); local report equals Kaggle's.
+- **What we found:** F-024 — `T` with the cycle number 12.925 / 15.270 against the best age-given students 12.440 (`A`) / 15.001 (`D`); `T` wins 2/5 on each subset; not established. The cycle number helps `T` (Δ 0.48 / 1.07, 5/5 each).
+- **Next:** Yash decides.
+- **When:** 2026-10-24 IST. **Where:** `decision-log.md` F-024; `results/teacher_age_report.txt`.
+### N-088 — §23 (FD003) drafted after Yash's "go for fd003"
+- **What we did:** measured FD003 on the local copy (counts, regimes, lengths, constant sensors, `s10`/`s6` variation, windows per split; test file: counts and shortest length only) and the Kaggle copy's file sizes; wrote §23, §16 row and D-052 before any code or run.
+- **What we found:** FD003 = 24,720 rows / 100 engines / 1 regime / shortest test engine 38; `s10` varies on FD003 (4 values, correlation −0.50 with the capped label) and is constant on FD001.
+- **Next:** generalise the plan functions (defaults unchanged), `data.EXPECTED`, `rulkd/fd003.py`, tests, rehearsal, push, run, download, check, report.
+- **When:** 2026-10-25 IST. **Where:** `training-protocol.md` §23; `decision-log.md` D-052.
+### N-089 — §23 built, checked and pushed
+- **What we did:** resumed the FD003 rehearsal on Yash's "continue" (stopped for low memory at 127 runs, as the §19 and §20 rehearsals had been; resumed by run name, now in bounded foreground chunks so a kill cannot lose more than one run); independent re-derivation; full suite; time-guard check; built and checked the notebook `rulkd-fd003-1`; pushed.
+- **What we found:** 245 = 245 planned, restart adds 0, every §23.4 number re-derived; one fault in my own checker (plan accounting for `A`'s search), corrected; 105 passed / 4 GPU-only skipped. Details: verification §8.22.
+- **Next:** wait for the run (about 3 GPU-hours), download, check, import, report G/H.
+- **When:** 2026-10-25 IST. **Where:** `verification-record.md` §8.22; `code/kaggle/rulkd-fd003-1`.
+### N-090 — §23 run downloaded, checked, result (G2 without age, H1 with age)
+- **What we did:** on Yash's "continue": kernel COMPLETE; full output downloaded (519 files) into `downloads/rulkd-fd003-1-v1`; checks of verification §8.23 passed; imported 474 files and the log (`results/fd003_kaggle_log.json`); local report equals Kaggle's; independent re-derivation agrees.
+- **What we found:** F-025 — without age `T` 11.482 vs `A` 11.342 (2/5): not established (G2); with age on both sides `T` 9.530 vs `D` 10.256, lead 0.726 ≥ margin 0.515, 5/5: established (H1), the first established teacher in the study. `D` and `B` ended at the top of the learning-rate ladder.
+- **Next:** Yash decides; any distillation run on FD003 is a new section approved by Yash (§23.4).
+- **When:** 2026-10-25 IST. **Where:** `decision-log.md` F-025; `results/fd003_report.txt`.
+### N-091 — §24 drafted after Yash's "continue"
+- **What we did:** read `train.py` for behaviour at high learning rates (gradient clipping 1.0, 3-epoch warm-up; a run whose validation is never finite keeps RMSE infinity and stops after the patience, so it can never be accepted); measured FD003 run times (`D` median 32 s, `B` 40 s); wrote §24, §16 row and D-053 before any code or run.
+- **Next:** `rulkd/fd003_lr.py`, tests, rehearsal, independent check, notebook with the §23 kernel attached, push.
+- **When:** 2026-10-25 IST. **Where:** `training-protocol.md` §24; `decision-log.md` D-053.
+### N-092 — §24 built, checked and pushed
+- **What we did:** wrote `rulkd/fd003_lr.py` and tests 63–68; rehearsal at 1 epoch on a copy of the §23 rehearsal (one foreground run, no memory stop); independent re-derivation; full suite; dry check of the scope on the real §23 results (`D`, `B`); built and checked the notebook `rulkd-fd003lr-1` (attached: `rulkd-fd003-1`); pushed.
+- **What we found:** the tests caught one code fault before any run (key order of the frozen file; the run would have stopped after freezing) and two faults in my own test fixtures; all corrected. Details: verification §8.24.
+- **Next:** wait for the run (about 30 minutes), download, check, import, report I1/I2.
+- **When:** 2026-10-25 IST. **Where:** `verification-record.md` §8.24; `code/kaggle/rulkd-fd003lr-1`.
+### N-093 — §24 run downloaded, checked, result (I2)
+- **What we did:** on Yash's "continue" after the memory stop: re-downloaded in the foreground without the `.pt` files, then only the 31 planned `.pt` (verification §8.25); checks passed; imported 67 files and the log; local report equals Kaggle's; independent re-derivation agrees.
+- **What we found:** F-026 — `D` bracketed at 2e-2 and `B` at 1e-2; with the cycle number `T` 9.530 vs `D` 10.066, lead 0.536 below the margin 0.787 (`D`'s sd), 4/5: not established (I2). H1 (F-025) does not survive.
+- **Next:** Yash decides.
+- **When:** 2026-10-25 IST. **Where:** `decision-log.md` F-026; `results/fd003_lr_report.txt`.
+### N-094 — §25 drafted after Yash's "double down" and "go full"
+- **What we did:** read the proposal (`cs4 (2) (1).pdf`) in full: its deliverables (teacher, student, distillation with soft targets and feature alignment, evaluation of distillation in maintaining accuracy, trade-off analysis, LSTM baseline) are all covered by existing work; it does not promise that distillation beats the student alone. Read `amend.py`, `train.py`, `data.py`, `teacher_search.py`, `grid.py` for the fraction, teacher and loss code; measured §17 fraction run times (2–22 s at 60 epochs); checked that the §7 α, β belong to the old settings (so they are re-tuned). Wrote §25, §16 row, D-054 before any code or run.
+- **Next:** `rulkd/fewer.py`, tests, rehearsal, independent check, notebooks, run, download, checks, validation report, one test read.
+- **When:** 2026-10-25 IST. **Where:** `training-protocol.md` §25; `decision-log.md` D-054.
+### N-095 — §25 built, checked and pushed (three kernels, one per subset)
+- **What we did:** `rulkd/fewer.py`, `rulkd/fewer_test.py`, tests 69–77; rehearsal at 1 epoch on a reduced plan (FD001 + FD003, two fractions, two students, all teachers and arms); independent re-derivation; full suite; simulated the kernel restore from the verified downloads; built and checked three notebooks; pushed.
+- **What we found:** all checks passed (verification §8.26); one fault in my own checker (run key without `age`), corrected; no fault in the driver.
+- **Next:** wait for the three runs, download (foreground, no `.pt` first), checks, combined validation report, decision-log entry, then the single test read.
+- **When:** 2026-10-25 IST. **Where:** `verification-record.md` §8.26; `code/kaggle/rulkd-fewer-fd00x`.
+### N-096 — §25 downloaded, checked, validation result recorded (F-027)
+- **What we did:** FD002 and FD003 had finished overnight (Yash's quota answer arrived after both were complete; no kernel was stopped). Downloaded all three in the foreground with narrow patterns; checks of verification §8.27 passed; imported; per-subset reports equal Kaggle's; combined report built and cross-checked; independent re-derivation agrees on all 2,844 runs and 360 verdict rows.
+- **What we found:** F-027 — distillation from the full-data teacher helps students with fewer engines (statement written at 0.10 for `kd_attn`, at 0.25 and 0.50 for both; zero hurts); the same-fraction teacher does not help; a same-size full-data teacher helps about as much.
+- **Next:** the single test read (§25.6), now that the validation result is recorded.
+- **When:** 2026-10-26 IST. **Where:** `decision-log.md` F-027; `results/fewer_report_FD001-FD002-FD003.txt`.
+### N-097 — §25.6 test read done (F-028)
+- **What we did:** the single test read after F-027 was recorded; independent recomputation of the test verdicts.
+- **What we found:** F-028 — on test, `kd_attn` from the full-data teacher meets the pre-set statement at all three fractions, `kd_out` at 0.25; zero hurts for full-data teachers; the same-fraction teacher does not help; teacher size does not matter.
+- **Next:** Yash decides on the write-up (report sections, figures) and on committing; deadline 2026-10-28.
+- **When:** 2026-10-26 IST. **Where:** `decision-log.md` F-028; `results/fewer_test_report.txt`.

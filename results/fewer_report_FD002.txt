@@ -1,0 +1,284 @@
+Section 25 (validation only, seeds [6, 7, 8, 9, 10]), subsets FD002
+
+Summary (section 25.5)
+ frac            arm  cells  helps  hurts  no_difference statement
+ 0.10  kd_out_T_full      4      4      0              0          
+ 0.10 kd_attn_T_full      4      4      0              0          
+ 0.10     kd_out_T_f      4      0      0              4          
+ 0.10    kd_attn_T_f      4      0      0              4          
+ 0.10  kd_out_S_full      4      4      0              0          
+ 0.10 kd_attn_S_full      4      4      0              0          
+ 0.25  kd_out_T_full      4      4      0              0          
+ 0.25 kd_attn_T_full      4      4      0              0          
+ 0.25     kd_out_T_f      4      0      0              4          
+ 0.25    kd_attn_T_f      4      0      0              4          
+ 0.25  kd_out_S_full      4      3      0              1          
+ 0.25 kd_attn_S_full      4      3      0              1          
+ 0.50  kd_out_T_full      4      2      0              2          
+ 0.50 kd_attn_T_full      4      2      0              2          
+ 0.50     kd_out_T_f      4      0      0              4          
+ 0.50    kd_attn_T_f      4      0      0              4          
+ 0.50  kd_out_S_full      4      1      0              3          
+ 0.50 kd_attn_S_full      4      1      0              3          
+
+Effects of every distillation arm against the student alone at f
+dataset  frac model            arm  alone  arm_mean  full_data   gap  recovered  delta  margin  better  worse                  verdict  ci_lo  ci_hi  delta_unpadded         verdict_unpadded
+  FD002  0.10     D  kd_out_T_full 22.248    17.658     16.119 6.129      0.749  4.590   1.638       5      0                    helps  3.417  5.842           4.649                    helps
+  FD002  0.10     D kd_attn_T_full 22.248    17.452     16.119 6.129      0.783  4.796   1.638       5      0                    helps  3.361  6.824           4.806                    helps
+  FD002  0.10     D     kd_out_T_f 22.248    21.494     16.119 6.129      0.123  0.754   1.638       4      1 no detectable difference  0.149  1.359           0.703 no detectable difference
+  FD002  0.10     D    kd_attn_T_f 22.248    21.880     16.119 6.129      0.060  0.368   1.638       3      2 no detectable difference -0.141  0.927           0.271 no detectable difference
+  FD002  0.10     D  kd_out_S_full 22.248    17.434     16.119 6.129      0.785  4.814   1.638       5      0                    helps  3.338  6.613           4.942                    helps
+  FD002  0.10     D kd_attn_S_full 22.248    16.397     16.119 6.129      0.955  5.851   1.638       5      0                    helps  4.328  7.603           6.040                    helps
+  FD002  0.10     A  kd_out_T_full 23.270    16.757     16.481 6.788      0.959  6.513   1.427       5      0                    helps  5.719  7.524           6.628                    helps
+  FD002  0.10     A kd_attn_T_full 23.270    16.362     16.481 6.788      1.018  6.907   1.427       5      0                    helps  6.024  8.124           7.112                    helps
+  FD002  0.10     A     kd_out_T_f 23.270    22.782     16.481 6.788      0.072  0.488   1.427       4      1 no detectable difference  0.082  0.976           0.506 no detectable difference
+  FD002  0.10     A    kd_attn_T_f 23.270    22.721     16.481 6.788      0.081  0.549   1.427       4      1 no detectable difference  0.043  1.316           0.569 no detectable difference
+  FD002  0.10     A  kd_out_S_full 23.270    16.680     16.481 6.788      0.971  6.590   1.427       5      0                    helps  5.693  7.487           6.730                    helps
+  FD002  0.10     A kd_attn_S_full 23.270    16.661     16.481 6.788      0.974  6.609   1.427       5      0                    helps  5.678  7.645           6.800                    helps
+  FD002  0.10     B  kd_out_T_full 21.424    16.198     15.922 5.501      0.950  5.225   0.738       5      0                    helps  4.348  6.323           5.455                    helps
+  FD002  0.10     B kd_attn_T_full 21.424    16.181     15.922 5.501      0.953  5.243   0.738       5      0                    helps  4.372  6.341           5.427                    helps
+  FD002  0.10     B     kd_out_T_f 21.424    20.862     15.922 5.501      0.102  0.561   0.738       3      2 no detectable difference -0.204  1.326           0.652 no detectable difference
+  FD002  0.10     B    kd_attn_T_f 21.424    22.082     15.922 5.501     -0.120 -0.658   0.738       2      3 no detectable difference -2.078  0.762          -0.608 no detectable difference
+  FD002  0.10     B  kd_out_S_full 21.424    15.944     15.922 5.501      0.996  5.479   0.738       5      0                    helps  4.640  6.450           5.764                    helps
+  FD002  0.10     B kd_attn_S_full 21.424    15.910     15.922 5.501      1.002  5.513   0.738       5      0                    helps  4.686  6.498           5.793                    helps
+  FD002  0.10     C  kd_out_T_full 23.181    19.617     16.720 6.461      0.552  3.563   1.648       5      0                    helps  2.522  4.758           3.495                    helps
+  FD002  0.10     C kd_attn_T_full 23.181    19.470     16.720 6.461      0.574  3.711   1.648       5      0                    helps  2.209  5.090           3.626                    helps
+  FD002  0.10     C     kd_out_T_f 23.181    23.241     16.720 6.461     -0.009 -0.061   1.648       2      3 no detectable difference -0.679  0.558          -0.136 no detectable difference
+  FD002  0.10     C    kd_attn_T_f 23.181    23.650     16.720 6.461     -0.073 -0.470   1.648       2      3 no detectable difference -1.321  0.370          -0.611 no detectable difference
+  FD002  0.10     C  kd_out_S_full 23.181    19.723     16.720 6.461      0.535  3.458   1.648       5      0                    helps  2.531  4.309           3.373                    helps
+  FD002  0.10     C kd_attn_S_full 23.181    18.477     16.720 6.461      0.728  4.704   1.648       5      0                    helps  3.617  5.801           4.641                    helps
+  FD002  0.25     D  kd_out_T_full 18.734    17.450     16.119 2.615      0.491  1.284   1.157       5      0                    helps  0.819  1.749           1.320 no detectable difference
+  FD002  0.25     D kd_attn_T_full 18.734    17.264     16.119 2.615      0.562  1.470   1.157       4      1                    helps  0.438  2.501           1.459                    helps
+  FD002  0.25     D     kd_out_T_f 18.734    18.054     16.119 2.615      0.260  0.680   1.157       5      0 no detectable difference  0.318  1.123           0.705 no detectable difference
+  FD002  0.25     D    kd_attn_T_f 18.734    18.363     16.119 2.615      0.142  0.371   1.157       3      2 no detectable difference -0.081  1.036           0.383 no detectable difference
+  FD002  0.25     D  kd_out_S_full 18.734    17.419     16.119 2.615      0.503  1.315   1.157       5      0                    helps  0.674  1.972           1.318 no detectable difference
+  FD002  0.25     D kd_attn_S_full 18.734    16.411     16.119 2.615      0.889  2.324   1.157       5      0                    helps  1.594  3.054           2.452                    helps
+  FD002  0.25     A  kd_out_T_full 18.708    16.600     16.481 2.227      0.947  2.109   0.851       5      0                    helps  1.691  2.669           2.211                    helps
+  FD002  0.25     A kd_attn_T_full 18.708    16.331     16.481 2.227      1.068  2.378   0.851       5      0                    helps  2.092  2.679           2.551                    helps
+  FD002  0.25     A     kd_out_T_f 18.708    18.242     16.481 2.227      0.209  0.466   0.851       4      1 no detectable difference  0.141  0.734           0.492 no detectable difference
+  FD002  0.25     A    kd_attn_T_f 18.708    17.914     16.481 2.227      0.357  0.794   0.851       4      1 no detectable difference  0.223  1.342           0.951                    helps
+  FD002  0.25     A  kd_out_S_full 18.708    16.648     16.481 2.227      0.925  2.061   0.851       5      0                    helps  1.501  2.916           2.260                    helps
+  FD002  0.25     A kd_attn_S_full 18.708    16.593     16.481 2.227      0.950  2.116   0.851       5      0                    helps  1.550  3.011           2.276                    helps
+  FD002  0.25     B  kd_out_T_full 17.650    16.686     15.922 1.727      0.558  0.963   0.857       5      0                    helps  0.549  1.314           0.985                    helps
+  FD002  0.25     B kd_attn_T_full 17.650    16.646     15.922 1.727      0.581  1.003   0.857       5      0                    helps  0.572  1.358           1.049                    helps
+  FD002  0.25     B     kd_out_T_f 17.650    17.583     15.922 1.727      0.039  0.067   0.857       3      2 no detectable difference -0.099  0.233           0.044 no detectable difference
+  FD002  0.25     B    kd_attn_T_f 17.650    18.022     15.922 1.727     -0.216 -0.373   0.857       2      3 no detectable difference -0.837  0.036          -0.361 no detectable difference
+  FD002  0.25     B  kd_out_S_full 17.650    16.414     15.922 1.727      0.715  1.236   0.857       5      0                    helps  0.652  1.776           1.315                    helps
+  FD002  0.25     B kd_attn_S_full 17.650    16.248     15.922 1.727      0.811  1.402   0.857       5      0                    helps  0.863  1.967           1.510                    helps
+  FD002  0.25     C  kd_out_T_full 19.157    16.871     16.720 2.436      0.938  2.285   2.172       5      0                    helps  1.035  4.117           2.354                    helps
+  FD002  0.25     C kd_attn_T_full 19.157    16.886     16.720 2.436      0.932  2.270   2.172       5      0                    helps  1.035  3.987           2.301 no detectable difference
+  FD002  0.25     C     kd_out_T_f 19.157    18.634     16.720 2.436      0.215  0.523   2.172       4      1 no detectable difference  0.096  1.101           0.574 no detectable difference
+  FD002  0.25     C    kd_attn_T_f 19.157    19.718     16.720 2.436     -0.230 -0.561   2.172       3      2 no detectable difference -3.133  1.438          -0.574 no detectable difference
+  FD002  0.25     C  kd_out_S_full 19.157    17.164     16.720 2.436      0.818  1.993   2.172       5      0 no detectable difference  0.624  3.433           2.045 no detectable difference
+  FD002  0.25     C kd_attn_S_full 19.157    17.045     16.720 2.436      0.867  2.112   2.172       5      0 no detectable difference  0.655  3.761           2.228 no detectable difference
+  FD002  0.50     D  kd_out_T_full 16.917    16.091     16.119 0.798      1.035  0.826   0.613       5      0                    helps  0.643  1.049           0.829                    helps
+  FD002  0.50     D kd_attn_T_full 16.917    16.161     16.119 0.798      0.947  0.755   0.613       5      0                    helps  0.479  1.030           0.723 no detectable difference
+  FD002  0.50     D     kd_out_T_f 16.917    16.544     16.119 0.798      0.467  0.373   0.613       5      0 no detectable difference  0.257  0.475           0.340 no detectable difference
+  FD002  0.50     D    kd_attn_T_f 16.917    16.687     16.119 0.798      0.287  0.229   0.613       5      0 no detectable difference  0.129  0.309           0.136 no detectable difference
+  FD002  0.50     D  kd_out_S_full 16.917    16.216     16.119 0.798      0.878  0.701   0.613       5      0                    helps  0.539  0.844           0.750                    helps
+  FD002  0.50     D kd_attn_S_full 16.917    16.311     16.119 0.798      0.759  0.605   0.613       5      0 no detectable difference  0.422  0.788           0.643 no detectable difference
+  FD002  0.50     A  kd_out_T_full 17.047    16.410     16.481 0.566        NaN  0.637   0.802       5      0 no detectable difference  0.499  0.776           0.638 no detectable difference
+  FD002  0.50     A kd_attn_T_full 17.047    16.301     16.481 0.566        NaN  0.747   0.802       5      0 no detectable difference  0.541  0.968           0.788 no detectable difference
+  FD002  0.50     A     kd_out_T_f 17.047    16.756     16.481 0.566        NaN  0.291   0.802       5      0 no detectable difference  0.227  0.357           0.305 no detectable difference
+  FD002  0.50     A    kd_attn_T_f 17.047    16.783     16.481 0.566        NaN  0.264   0.802       5      0 no detectable difference  0.107  0.421           0.302 no detectable difference
+  FD002  0.50     A  kd_out_S_full 17.047    16.593     16.481 0.566        NaN  0.455   0.802       5      0 no detectable difference  0.266  0.758           0.473 no detectable difference
+  FD002  0.50     A kd_attn_S_full 17.047    16.636     16.481 0.566        NaN  0.411   0.802       5      0 no detectable difference  0.193  0.683           0.396 no detectable difference
+  FD002  0.50     B  kd_out_T_full 17.353    17.177     15.922 1.430      0.123  0.175   0.948       3      2 no detectable difference -0.078  0.585           0.190 no detectable difference
+  FD002  0.50     B kd_attn_T_full 17.353    16.514     15.922 1.430      0.587  0.839   0.948       5      0 no detectable difference  0.441  1.353           0.935 no detectable difference
+  FD002  0.50     B     kd_out_T_f 17.353    17.425     15.922 1.430     -0.051 -0.073   0.948       1      4 no detectable difference -0.154  0.009          -0.111 no detectable difference
+  FD002  0.50     B    kd_attn_T_f 17.353    17.461     15.922 1.430     -0.076 -0.109   0.948       2      3 no detectable difference -0.417  0.200          -0.099 no detectable difference
+  FD002  0.50     B  kd_out_S_full 17.353    16.513     15.922 1.430      0.587  0.839   0.948       5      0 no detectable difference  0.418  1.353           0.891 no detectable difference
+  FD002  0.50     B kd_attn_S_full 17.353    16.375     15.922 1.430      0.683  0.977   0.948       5      0                    helps  0.533  1.371           1.102                    helps
+  FD002  0.50     C  kd_out_T_full 17.992    16.464     16.720 1.272      1.202  1.529   1.259       5      0                    helps  0.754  2.456           1.561                    helps
+  FD002  0.50     C kd_attn_T_full 17.992    16.532     16.720 1.272      1.148  1.460   1.259       5      0                    helps  0.777  2.262           1.454                    helps
+  FD002  0.50     C     kd_out_T_f 17.992    17.279     16.720 1.272      0.561  0.713   1.259       4      1 no detectable difference  0.148  1.252           0.769 no detectable difference
+  FD002  0.50     C    kd_attn_T_f 17.992    17.262     16.720 1.272      0.574  0.731   1.259       5      0 no detectable difference  0.359  1.012           0.719 no detectable difference
+  FD002  0.50     C  kd_out_S_full 17.992    17.286     16.720 1.272      0.555  0.706   1.259       4      1 no detectable difference  0.075  1.338           0.681 no detectable difference
+  FD002  0.50     C kd_attn_S_full 17.992    16.951     16.720 1.272      0.819  1.042   1.259       4      1 no detectable difference  0.346  1.733           1.050 no detectable difference
+
+Controls: Q2 (T_f) and Q3 (S_full) against T_full
+dataset  frac model      kd question  other  delta  margin  main_better_seeds  other_better_seeds                  verdict
+  FD002  0.10     D  kd_out       Q2    T_f  3.836   0.300                  5                   0              main better
+  FD002  0.10     D  kd_out       Q3 S_full -0.224   0.300                  2                   3 no detectable difference
+  FD002  0.10     D kd_attn       Q2    T_f  4.428   1.404                  5                   0              main better
+  FD002  0.10     D kd_attn       Q3 S_full -1.055   1.404                  2                   3 no detectable difference
+  FD002  0.10     A  kd_out       Q2    T_f  6.025   0.532                  5                   0              main better
+  FD002  0.10     A  kd_out       Q3 S_full -0.077   0.532                  4                   1 no detectable difference
+  FD002  0.10     A kd_attn       Q2    T_f  6.359   0.390                  5                   0              main better
+  FD002  0.10     A kd_attn       Q3 S_full  0.299   0.390                  4                   1 no detectable difference
+  FD002  0.10     B  kd_out       Q2    T_f  4.664   0.612                  5                   0              main better
+  FD002  0.10     B  kd_out       Q3 S_full -0.254   0.612                  2                   3 no detectable difference
+  FD002  0.10     B kd_attn       Q2    T_f  5.901   0.580                  5                   0              main better
+  FD002  0.10     B kd_attn       Q3 S_full -0.271   0.580                  0                   5 no detectable difference
+  FD002  0.10     C  kd_out       Q2    T_f  3.624   0.957                  5                   0              main better
+  FD002  0.10     C  kd_out       Q3 S_full  0.105   0.957                  2                   3 no detectable difference
+  FD002  0.10     C kd_attn       Q2    T_f  4.181   1.846                  5                   0              main better
+  FD002  0.10     C kd_attn       Q3 S_full -0.993   1.846                  2                   3 no detectable difference
+  FD002  0.25     D  kd_out       Q2    T_f  0.604   0.740                  4                   1 no detectable difference
+  FD002  0.25     D  kd_out       Q3 S_full -0.031   0.740                  1                   4 no detectable difference
+  FD002  0.25     D kd_attn       Q2    T_f  1.099   1.312                  5                   0 no detectable difference
+  FD002  0.25     D kd_attn       Q3 S_full -0.854   1.312                  2                   3 no detectable difference
+  FD002  0.25     A  kd_out       Q2    T_f  1.642   0.504                  5                   0              main better
+  FD002  0.25     A  kd_out       Q3 S_full  0.048   0.504                  3                   2 no detectable difference
+  FD002  0.25     A kd_attn       Q2    T_f  1.583   0.561                  5                   0              main better
+  FD002  0.25     A kd_attn       Q3 S_full  0.262   0.561                  4                   1 no detectable difference
+  FD002  0.25     B  kd_out       Q2    T_f  0.896   0.541                  5                   0              main better
+  FD002  0.25     B  kd_out       Q3 S_full -0.273   0.541                  1                   4 no detectable difference
+  FD002  0.25     B kd_attn       Q2    T_f  1.376   0.684                  5                   0              main better
+  FD002  0.25     B kd_attn       Q3 S_full -0.398   0.684                  1                   4 no detectable difference
+  FD002  0.25     C  kd_out       Q2    T_f  1.762   0.625                  5                   0              main better
+  FD002  0.25     C  kd_out       Q3 S_full  0.292   0.625                  3                   2 no detectable difference
+  FD002  0.25     C kd_attn       Q2    T_f  2.832   0.777                  5                   0              main better
+  FD002  0.25     C kd_attn       Q3 S_full  0.158   0.777                  3                   2 no detectable difference
+  FD002  0.50     D  kd_out       Q2    T_f  0.453   0.429                  5                   0              main better
+  FD002  0.50     D  kd_out       Q3 S_full  0.125   0.429                  4                   1 no detectable difference
+  FD002  0.50     D kd_attn       Q2    T_f  0.526   0.517                  4                   1              main better
+  FD002  0.50     D kd_attn       Q3 S_full  0.150   0.517                  3                   2 no detectable difference
+  FD002  0.50     A  kd_out       Q2    T_f  0.346   0.723                  5                   0 no detectable difference
+  FD002  0.50     A  kd_out       Q3 S_full  0.183   0.723                  4                   1 no detectable difference
+  FD002  0.50     A kd_attn       Q2    T_f  0.482   0.700                  4                   1 no detectable difference
+  FD002  0.50     A kd_attn       Q3 S_full  0.335   0.700                  4                   1 no detectable difference
+  FD002  0.50     B  kd_out       Q2    T_f  0.248   0.538                  5                   0 no detectable difference
+  FD002  0.50     B  kd_out       Q3 S_full -0.664   0.538                  0                   5             other better
+  FD002  0.50     B kd_attn       Q2    T_f  0.948   0.533                  5                   0              main better
+  FD002  0.50     B kd_attn       Q3 S_full -0.138   0.533                  2                   3 no detectable difference
+  FD002  0.50     C  kd_out       Q2    T_f  0.815   0.356                  5                   0              main better
+  FD002  0.50     C  kd_out       Q3 S_full  0.822   0.356                  5                   0              main better
+  FD002  0.50     C kd_attn       Q2    T_f  0.729   0.570                  5                   0              main better
+  FD002  0.50     C kd_attn       Q3 S_full  0.419   0.570                  4                   1 no detectable difference
+
+Mean validation RMSE: alone, T_full, T_f
+dataset  frac  model  arm   
+FD002    0.10  A      alone     23.270
+               B      alone     21.424
+               C      alone     23.181
+               D      alone     22.248
+               T      T_f       22.386
+         0.25  A      alone     18.708
+               B      alone     17.650
+               C      alone     19.157
+               D      alone     18.734
+               T      T_f       19.082
+         0.50  A      alone     17.047
+               B      alone     17.353
+               C      alone     17.992
+               D      alone     16.917
+               T      T_f       16.880
+         1.00  A      alone     16.481
+               B      alone     15.922
+               C      alone     16.720
+               D      alone     16.119
+               T      T_full    16.343
+
+Selection (seed 0)
+dataset  frac model                                                   chosen  use_full  grid_val  full_val                                                                                                                   kd
+  FD002  0.10     T   {"dropout": 0.3, "lr": 0.002, "noise": 0.3, "wd": 1.0}      True    22.114    22.091                                                                                                                  NaN
+  FD002  0.10     D  {"dropout": 0.1, "lr": 0.001, "noise": null, "wd": 1.0}     False    23.035    23.785   {"S_full": {"alpha": 1.0, "beta": 1.0}, "T_f": {"alpha": 0.5, "beta": 0.1}, "T_full": {"alpha": 1.0, "beta": 3.0}}
+  FD002  0.10     A   {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}     False    22.300    23.331  {"S_full": {"alpha": 1.0, "beta": 3.0}, "T_f": {"alpha": 0.5, "beta": 0.1}, "T_full": {"alpha": 0.75, "beta": 1.0}}
+  FD002  0.10     B   {"dropout": 0.0, "lr": 0.005, "noise": 0.5, "wd": 0.1}      True    22.903    21.537   {"S_full": {"alpha": 1.0, "beta": 0.1}, "T_f": {"alpha": 0.5, "beta": 1.0}, "T_full": {"alpha": 1.0, "beta": 1.0}}
+  FD002  0.10     C  {"dropout": 0.1, "lr": 0.0001, "noise": 0.1, "wd": 1.0}     False    23.389    25.876   {"S_full": {"alpha": 1.0, "beta": 1.0}, "T_f": {"alpha": 1.0, "beta": 0.3}, "T_full": {"alpha": 1.0, "beta": 3.0}}
+  FD002  0.25     T   {"dropout": 0.3, "lr": 0.002, "noise": 0.3, "wd": 1.0}      True    20.100    20.035                                                                                                                  NaN
+  FD002  0.25     D   {"dropout": 0.1, "lr": 0.001, "noise": 0.1, "wd": 1.0}     False    18.298    19.846 {"S_full": {"alpha": 0.75, "beta": 1.0}, "T_f": {"alpha": 0.5, "beta": 0.3}, "T_full": {"alpha": 0.75, "beta": 3.0}}
+  FD002  0.25     A   {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}     False    18.191    18.561 {"S_full": {"alpha": 0.75, "beta": 3.0}, "T_f": {"alpha": 0.25, "beta": 0.1}, "T_full": {"alpha": 0.5, "beta": 3.0}}
+  FD002  0.25     B   {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}     False    17.241    18.024  {"S_full": {"alpha": 1.0, "beta": 3.0}, "T_f": {"alpha": 0.25, "beta": 3.0}, "T_full": {"alpha": 0.5, "beta": 3.0}}
+  FD002  0.25     C  {"dropout": 0.1, "lr": 0.0001, "noise": 0.2, "wd": 1.0}     False    18.889    22.223 {"S_full": {"alpha": 1.0, "beta": 1.0}, "T_f": {"alpha": 0.25, "beta": 1.0}, "T_full": {"alpha": 0.75, "beta": 1.0}}
+  FD002  0.50     T   {"dropout": 0.3, "lr": 0.002, "noise": 0.3, "wd": 1.0}      True    18.380    16.873                                                                                                                  NaN
+  FD002  0.50     D   {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 0.1}     False    16.297    16.388  {"S_full": {"alpha": 0.5, "beta": 3.0}, "T_f": {"alpha": 0.25, "beta": 0.3}, "T_full": {"alpha": 0.5, "beta": 1.0}}
+  FD002  0.50     A   {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}     False    16.326    16.617 {"S_full": {"alpha": 0.75, "beta": 0.1}, "T_f": {"alpha": 0.25, "beta": 0.1}, "T_full": {"alpha": 0.5, "beta": 1.0}}
+  FD002  0.50     B   {"dropout": 0.3, "lr": 0.001, "noise": 0.2, "wd": 1.0}     False    16.171    16.426  {"S_full": {"alpha": 0.5, "beta": 0.3}, "T_f": {"alpha": 0.25, "beta": 0.1}, "T_full": {"alpha": 0.5, "beta": 1.0}}
+  FD002  0.50     C {"dropout": 0.1, "lr": 0.0001, "noise": null, "wd": 1.0}     False    16.489    18.911 {"S_full": {"alpha": 0.5, "beta": 1.0}, "T_f": {"alpha": 0.25, "beta": 0.1}, "T_full": {"alpha": 0.75, "beta": 1.0}}
+
+Runs
+dataset  frac model            arm    val  val_sd         best_epochs  hit_cap
+  FD002  1.00     T         T_full 16.343   0.646      36 14 10 25 11        0
+  FD002  1.00     D          alone 16.119   0.593      35 79 39 36 22        0
+  FD002  1.00     A          alone 16.481   0.634      34 43 25 31 37        0
+  FD002  1.00     B          alone 15.922   0.381       25 13 8 18 45        0
+  FD002  1.00     C          alone 16.720   0.785       53 13 23 40 9        0
+  FD002  0.10     T            T_f 22.386   1.164        59 54 26 2 6        0
+  FD002  0.10     D          alone 22.248   1.638      65 64 39 62 35        0
+  FD002  0.10     D  kd_out_T_full 17.658   0.143   124 99 108 75 104        0
+  FD002  0.10     D kd_attn_T_full 17.452   1.404   130 85 90 108 138        0
+  FD002  0.10     D     kd_out_T_f 21.494   1.721     59 44 28 120 60        0
+  FD002  0.10     D    kd_attn_T_f 21.880   1.585      67 44 36 85 58        0
+  FD002  0.10     D  kd_out_S_full 17.434   0.517 114 114 113 101 143        0
+  FD002  0.10     D kd_attn_S_full 16.397   0.552     100 74 95 94 96        0
+  FD002  0.10     A          alone 23.270   1.427        6 37 40 2 17        0
+  FD002  0.10     A  kd_out_T_full 16.757   0.532     70 54 106 72 56        0
+  FD002  0.10     A kd_attn_T_full 16.362   0.390    127 75 118 99 82        0
+  FD002  0.10     A     kd_out_T_f 22.782   1.888        6 37 33 6 31        0
+  FD002  0.10     A    kd_attn_T_f 22.721   1.999        6 37 33 6 47        0
+  FD002  0.10     A  kd_out_S_full 16.680   0.878    103 46 105 84 81        0
+  FD002  0.10     A kd_attn_S_full 16.661   0.727      87 51 66 77 62        0
+  FD002  0.10     B          alone 21.424   0.738       82 17 28 6 19        0
+  FD002  0.10     B  kd_out_T_full 16.198   0.612      94 34 70 30 49        0
+  FD002  0.10     B kd_attn_T_full 16.181   0.580      61 34 82 26 56        0
+  FD002  0.10     B     kd_out_T_f 20.862   0.818      81 42 32 34 25        0
+  FD002  0.10     B    kd_attn_T_f 22.082   2.089        20 3 51 6 25        0
+  FD002  0.10     B  kd_out_S_full 15.944   0.456     110 85 61 90 65        0
+  FD002  0.10     B kd_attn_S_full 15.910   0.439      54 53 84 81 62        0
+  FD002  0.10     C          alone 23.181   1.648    63 150 110 89 87        0
+  FD002  0.10     C  kd_out_T_full 19.617   0.957 198 193 200 198 200        5
+  FD002  0.10     C kd_attn_T_full 19.470   1.846 200 200 200 200 200        5
+  FD002  0.10     C     kd_out_T_f 23.241   2.293   47 180 61 187 193        3
+  FD002  0.10     C    kd_attn_T_f 23.650   2.100    47 64 61 187 200        2
+  FD002  0.10     C  kd_out_S_full 19.723   1.847 193 200 200 198 198        5
+  FD002  0.10     C kd_attn_S_full 18.477   2.127 197 193 200 173 199        4
+  FD002  0.25     T            T_f 19.082   0.789       72 33 12 22 5        0
+  FD002  0.25     D          alone 18.734   1.157      64 41 55 40 49        0
+  FD002  0.25     D  kd_out_T_full 17.450   0.740      33 34 67 67 86        0
+  FD002  0.25     D kd_attn_T_full 17.264   1.312      56 49 46 51 51        0
+  FD002  0.25     D     kd_out_T_f 18.054   0.946      32 30 30 89 55        0
+  FD002  0.25     D    kd_attn_T_f 18.363   0.747      61 47 32 30 45        0
+  FD002  0.25     D  kd_out_S_full 17.419   0.740      75 29 55 44 39        0
+  FD002  0.25     D kd_attn_S_full 16.411   0.507      45 36 63 29 33        0
+  FD002  0.25     A          alone 18.708   0.851      24 33 21 12 46        0
+  FD002  0.25     A  kd_out_T_full 16.600   0.504      58 42 32 19 39        0
+  FD002  0.25     A kd_attn_T_full 16.331   0.561      70 33 32 38 39        0
+  FD002  0.25     A     kd_out_T_f 18.242   0.804      27 44 11 39 31        0
+  FD002  0.25     A    kd_attn_T_f 17.914   0.901      54 52 11 72 14        0
+  FD002  0.25     A  kd_out_S_full 16.648   0.715      39 30 32 38 34        0
+  FD002  0.25     A kd_attn_S_full 16.593   0.792      33 30 54 22 24        0
+  FD002  0.25     B          alone 17.650   0.857      40 48 23 39 44        0
+  FD002  0.25     B  kd_out_T_full 16.686   0.541      40 33 49 29 39        0
+  FD002  0.25     B kd_attn_T_full 16.646   0.684      72 43 32 30 29        0
+  FD002  0.25     B     kd_out_T_f 17.583   0.831      56 42 23 39 53        0
+  FD002  0.25     B    kd_attn_T_f 18.022   0.836      40 52 32 16 59        0
+  FD002  0.25     B  kd_out_S_full 16.414   0.653      43 35 35 39 42        0
+  FD002  0.25     B kd_attn_S_full 16.248   0.520      38 46 25 37 36        0
+  FD002  0.25     C          alone 19.157   2.172 110 166 155 170 196        1
+  FD002  0.25     C  kd_out_T_full 16.871   0.625 198 149 179 199 196        3
+  FD002  0.25     C kd_attn_T_full 16.886   0.777 198 182 196 164 156        3
+  FD002  0.25     C     kd_out_T_f 18.634   1.572 182 151 155 174 195        2
+  FD002  0.25     C    kd_attn_T_f 19.718   1.871  154 14 188 164 146        1
+  FD002  0.25     C  kd_out_S_full 17.164   1.133 198 198 193 199 197        5
+  FD002  0.25     C kd_attn_S_full 17.045   1.027 194 198 196 137 197        4
+  FD002  0.50     T            T_f 16.880   0.763       37 16 45 17 5        0
+  FD002  0.50     D          alone 16.917   0.613      68 54 67 37 31        0
+  FD002  0.50     D  kd_out_T_full 16.091   0.429      67 43 36 97 65        0
+  FD002  0.50     D kd_attn_T_full 16.161   0.517      82 43 67 33 51        0
+  FD002  0.50     D     kd_out_T_f 16.544   0.649      60 77 67 32 56        0
+  FD002  0.50     D    kd_attn_T_f 16.687   0.556      97 51 67 53 36        0
+  FD002  0.50     D  kd_out_S_full 16.216   0.575      72 43 36 97 69        0
+  FD002  0.50     D kd_attn_S_full 16.311   0.579      37 43 69 51 57        0
+  FD002  0.50     A          alone 17.047   0.802      17 35 31 11 21        0
+  FD002  0.50     A  kd_out_T_full 16.410   0.723      31 20 28 12 21        0
+  FD002  0.50     A kd_attn_T_full 16.301   0.700      22 35 19 19 60        0
+  FD002  0.50     A     kd_out_T_f 16.756   0.750      37 25 16 29 21        0
+  FD002  0.50     A    kd_attn_T_f 16.783   0.681      37 37 28 45 21        0
+  FD002  0.50     A  kd_out_S_full 16.593   0.959      37 14 35 12 25        0
+  FD002  0.50     A kd_attn_S_full 16.636   0.883      17 14 28 12 18        0
+  FD002  0.50     B          alone 17.353   0.948      40 20 32 29 12        0
+  FD002  0.50     B  kd_out_T_full 17.177   0.538      19 16 25 19 16        0
+  FD002  0.50     B kd_attn_T_full 16.514   0.533      34 35 32 17 19        0
+  FD002  0.50     B     kd_out_T_f 17.425   0.881      30 24 25 42 13        0
+  FD002  0.50     B    kd_attn_T_f 17.461   0.795      22 26 44 17 14        0
+  FD002  0.50     B  kd_out_S_full 16.513   0.593      98 51 29 29 13        0
+  FD002  0.50     B kd_attn_S_full 16.375   0.853      37 51 32 23 20        0
+  FD002  0.50     C          alone 17.992   1.259  107 102 108 77 181        1
+  FD002  0.50     C  kd_out_T_full 16.464   0.356 125 101 102 162 176        0
+  FD002  0.50     C kd_attn_T_full 16.532   0.570  125 101 141 112 87        0
+  FD002  0.50     C     kd_out_T_f 17.279   0.706  176 108 108 122 97        0
+  FD002  0.50     C    kd_attn_T_f 17.262   1.055  107 130 151 109 78        0
+  FD002  0.50     C  kd_out_S_full 17.286   0.984   107 102 102 77 92        0
+  FD002  0.50     C kd_attn_S_full 16.951   0.872     126 91 73 54 89        0

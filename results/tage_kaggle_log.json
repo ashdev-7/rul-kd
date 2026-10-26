@@ -1,0 +1,94 @@
+[{"stream_name":"stderr","time":6.719975989,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.720032154,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":7.697479568,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.6975289799999995,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.69753321,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.697535987,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.314889721,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.314917847,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.314922509,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.314925976,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.469509053,"data":"Writing rulkd/__init__.py\n"}
+,{"stream_name":"stdout","time":9.490467466,"data":"Writing rulkd/data.py\n"}
+,{"stream_name":"stdout","time":9.510805727,"data":"Writing rulkd/model.py\n"}
+,{"stream_name":"stdout","time":9.529511504,"data":"Writing rulkd/train.py\n"}
+,{"stream_name":"stdout","time":9.548975534,"data":"Writing rulkd/grid.py\n"}
+,{"stream_name":"stdout","time":9.566829547,"data":"Writing rulkd/amend.py\n"}
+,{"stream_name":"stdout","time":9.583777684,"data":"Writing rulkd/validation_report.py\n"}
+,{"stream_name":"stdout","time":9.600335503,"data":"Writing rulkd/evaluate_test.py\n"}
+,{"stream_name":"stdout","time":9.619803524,"data":"Writing rulkd/costs.py\n"}
+,{"stream_name":"stdout","time":9.644046953,"data":"Writing rulkd/report.py\n"}
+,{"stream_name":"stdout","time":9.663270852,"data":"Writing rulkd/families.py\n"}
+,{"stream_name":"stdout","time":9.687046799,"data":"Writing rulkd/reference.py\n"}
+,{"stream_name":"stdout","time":9.709540619,"data":"Writing rulkd/report_families.py\n"}
+,{"stream_name":"stdout","time":9.729345848,"data":"Writing rulkd/teacher_search.py\n"}
+,{"stream_name":"stdout","time":9.748332101999999,"data":"Writing rulkd/teacher_report.py\n"}
+,{"stream_name":"stdout","time":9.768361849,"data":"Writing rulkd/teacher_extend.py\n"}
+,{"stream_name":"stdout","time":9.787064278,"data":"Writing rulkd/teacher_extend_report.py\n"}
+,{"stream_name":"stdout","time":9.806535636,"data":"Writing rulkd/age_control.py\n"}
+,{"stream_name":"stdout","time":9.826034123,"data":"Writing rulkd/teacher_age.py\n"}
+,{"stream_name":"stdout","time":9.863578729,"data":"Writing tests/test_protocol.py\n"}
+,{"stream_name":"stdout","time":10.924559627,"data":"data: /kaggle/input/datasets/behrad3d/nasa-cmaps/CMaps\n"}
+,{"stream_name":"stdout","time":77.531305039,"data":"restored 873 result files from earlier versions\n"}
+,{"stream_name":"stdout","time":83.029979006,"data":"torch 2.11.0+cu128 cuda True Tesla T4\n"}
+,{"stream_name":"stdout","time":163.771290802,"data":"........................................................................ [ 69%]\n"}
+,{"stream_name":"stdout","time":163.771358822,"data":"...............................                                          [100%]\n"}
+,{"stream_name":"stdout","time":163.77136928,"data":"103 passed in 74.23s (0:01:14)\n"}
+,{"stream_name":"stdout","time":163.771372937,"data":"\n"}
+,{"stream_name":"stdout","time":165.79368417,"data":"== T with the cycle number, seeds [6, 7, 8, 9, 10]\r\n"}
+,{"stream_name":"stdout","time":196.645825079,"data":"FD001_T_alone_s6_3f4a7f85          lr 0.003 p 0.1 wd 1 a 0 b 0 noise 0.5 age 1 | train 12.01 val 12.697 | best epoch 18/38   31s\r\n"}
+,{"stream_name":"stdout","time":240.043883104,"data":"FD001_T_alone_s7_44ce9b27          lr 0.003 p 0.1 wd 1 a 0 b 0 noise 0.5 age 1 | train 13.48 val 12.689 | best epoch 37/57   43s\r\n"}
+,{"stream_name":"stdout","time":264.311276091,"data":"FD001_T_alone_s8_566eae85          lr 0.003 p 0.1 wd 1 a 0 b 0 noise 0.5 age 1 | train 12.21 val 12.469 | best epoch 12/32   24s\r\n"}
+,{"stream_name":"stdout","time":298.55675115,"data":"FD001_T_alone_s9_f2b25de0          lr 0.003 p 0.1 wd 1 a 0 b 0 noise 0.5 age 1 | train 12.26 val 12.916 | best epoch 26/46   34s\r\n"}
+,{"stream_name":"stdout","time":334.637194084,"data":"FD001_T_alone_s10_2312e5e2         lr 0.003 p 0.1 wd 1 a 0 b 0 noise 0.5 age 1 | train 11.71 val 13.855 | best epoch 26/46   36s\r\n"}
+,{"stream_name":"stdout","time":387.503107265,"data":"FD002_T_alone_s6_97a0b08b          lr 0.002 p 0.3 wd 1 a 0 b 0 noise 0.3 age 1 | train 14.16 val 16.860 | best epoch  6/26   53s\r\n"}
+,{"stream_name":"stdout","time":537.358282334,"data":"FD002_T_alone_s7_b9e0fd62          lr 0.002 p 0.3 wd 1 a 0 b 0 noise 0.3 age 1 | train 13.76 val 14.392 | best epoch 54/74  150s\r\n"}
+,{"stream_name":"stdout","time":589.316805763,"data":"FD002_T_alone_s8_fe013720          lr 0.002 p 0.3 wd 1 a 0 b 0 noise 0.3 age 1 | train 14.30 val 15.030 | best epoch  6/26   52s\r\n"}
+,{"stream_name":"stdout","time":688.887818315,"data":"FD002_T_alone_s9_bf2610b5          lr 0.002 p 0.3 wd 1 a 0 b 0 noise 0.3 age 1 | train 14.19 val 14.800 | best epoch 29/49  100s\r\n"}
+,{"stream_name":"stdout","time":814.209885358,"data":"FD002_T_alone_s10_3eaba614         lr 0.002 p 0.3 wd 1 a 0 b 0 noise 0.3 age 1 | train 14.00 val 15.267 | best epoch 43/63  125s\r\n"}
+,{"stream_name":"stdout","time":814.209919177,"data":"done: 10 new runs in 10.8 min\r\n"}
+,{"stream_name":"stdout","time":814.254414001,"data":"Section 22 (validation only), seeds [6, 7, 8, 9, 10], every model with the cycle number\r\n"}
+,{"stream_name":"stdout","time":814.254437304,"data":"\r\n"}
+,{"stream_name":"stdout","time":814.254442113,"data":"Decision (section 19.5 rule on the age arm)\r\n"}
+,{"stream_name":"stdout","time":814.254446626,"data":"dataset  teacher_mean  teacher_sd best_student  best_student_mean  best_student_sd  margin  teacher_lead  teacher_wins                 verdict outcome\r\n"}
+,{"stream_name":"stdout","time":814.254451759,"data":"  FD001        12.925       0.543            A             12.440            0.539   0.539        -0.485             2 teacher not established      F2\r\n"}
+,{"stream_name":"stdout","time":814.254457188,"data":"  FD002        15.270       0.946            D             15.001            0.574   0.574        -0.269             2 teacher not established      F2\r\n"}
+,{"stream_name":"stdout","time":814.254461724,"data":"\r\n"}
+,{"stream_name":"stdout","time":814.254465628,"data":"Teacher lead over each age-given student\r\n"}
+,{"stream_name":"stdout","time":814.254469999,"data":"dataset student  student_mean  student_sd  teacher_lead  teacher_wins  nothing_to_distil\r\n"}
+,{"stream_name":"stdout","time":814.254475004,"data":"  FD001       D        14.293       1.475         1.368             5               True\r\n"}
+,{"stream_name":"stdout","time":814.25449158,"data":"  FD001       A        12.440       0.539        -0.485             2               True\r\n"}
+,{"stream_name":"stdout","time":814.254495916,"data":"  FD001       B        15.872       3.719         2.947             4               True\r\n"}
+,{"stream_name":"stdout","time":814.25449928,"data":"  FD001       C        13.174       1.302         0.249             2               True\r\n"}
+,{"stream_name":"stdout","time":814.254503323,"data":"  FD002       D        15.001       0.574        -0.269             2               True\r\n"}
+,{"stream_name":"stdout","time":814.254506967,"data":"  FD002       A        15.136       0.579        -0.134             2               True\r\n"}
+,{"stream_name":"stdout","time":814.2545104,"data":"  FD002       B        15.004       0.673        -0.266             2               True\r\n"}
+,{"stream_name":"stdout","time":814.254514013,"data":"  FD002       C        15.794       0.971         0.524             5               True\r\n"}
+,{"stream_name":"stdout","time":814.254517945,"data":"\r\n"}
+,{"stream_name":"stdout","time":814.25452111,"data":"For information: T's gain from the cycle number (section 21.4 quantities)\r\n"}
+,{"stream_name":"stdout","time":814.254524637,"data":"dataset  mean_without  sd_without  mean_with  sd_with  delta  margin  wins_with  materially_helps\r\n"}
+,{"stream_name":"stdout","time":814.254529408,"data":"  FD001        13.405       0.458     12.925    0.543  0.479   0.458          5              True\r\n"}
+,{"stream_name":"stdout","time":814.254532902,"data":"  FD002        16.343       0.646     15.270    0.946  1.073   0.646          5              True\r\n"}
+,{"stream_name":"stdout","time":814.254536557,"data":"\r\n"}
+,{"stream_name":"stdout","time":814.254540475,"data":"Runs\r\n"}
+,{"stream_name":"stdout","time":814.254544182,"data":"dataset model  params    val  val_sd  val_without  train         best_epochs          epochs_run  hit_cap\r\n"}
+,{"stream_name":"stdout","time":814.254547544,"data":"  FD001     T  103553 12.925   0.543       13.405 12.332      18 37 12 26 26      38 57 32 46 46        0\r\n"}
+,{"stream_name":"stdout","time":814.254552181,"data":"  FD001     D     993 14.293   1.475       14.018 11.953 141 152 153 170 118 161 172 173 190 138        0\r\n"}
+,{"stream_name":"stdout","time":814.254556655,"data":"  FD001     A   18657 12.440   0.539       13.486 11.635      37 15 18 17 42      57 35 38 37 62        0\r\n"}
+,{"stream_name":"stdout","time":814.254560843,"data":"  FD001     B    5233 15.872   3.719       15.939 15.311     83 134 92 8 123  103 154 112 28 143        0\r\n"}
+,{"stream_name":"stdout","time":814.254565338,"data":"  FD001     C    3009 13.174   1.302       14.061 13.095      23 40 33 17 59      43 60 53 37 79        0\r\n"}
+,{"stream_name":"stdout","time":814.254569748,"data":"  FD002     T  103553 15.270   0.946       16.343 14.080        6 54 6 29 43      26 74 26 49 63        0\r\n"}
+,{"stream_name":"stdout","time":814.254573598,"data":"  FD002     D     993 15.001   0.574       16.119 13.037      35 23 39 36 38      55 43 59 56 58        0\r\n"}
+,{"stream_name":"stdout","time":814.254577843,"data":"  FD002     A   18657 15.136   0.579       16.481 13.607      16 15 18 43 73      36 35 38 63 93        0\r\n"}
+,{"stream_name":"stdout","time":814.254581883,"data":"  FD002     B    5233 15.004   0.673       15.922 12.978       29 16 6 31 21      49 36 26 51 41        0\r\n"}
+,{"stream_name":"stdout","time":814.254585864,"data":"  FD002     C    3009 15.794   0.971       16.720 13.045      17 18 40 17 55      37 38 60 37 75        0\r\n"}
+,{"stream_name":"stdout","time":814.254589818,"data":"\r\n"}
+,{"stream_name":"stderr","time":818.15568769,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":818.155731969,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":818.334039627,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":818.334064808,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":819.176262751,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":819.271737265,"data":"[NbConvertApp] Writing 250834 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":821.738871729,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":822.956079994,"data":"[NbConvertApp] Writing 1382115 bytes to __results__.html\n"}
+]

@@ -1,0 +1,124 @@
+[{"stream_name":"stderr","time":10.725701356,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":10.725749257,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":12.322838464,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.322883296,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.322887884,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.322923105,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":13.138383732,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":13.13841305,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":13.138418223,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":13.138422406,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.633529891,"data":"Writing rulkd/__init__.py\n"}
+,{"stream_name":"stdout","time":14.6560861,"data":"Writing rulkd/data.py\n"}
+,{"stream_name":"stdout","time":14.674203432,"data":"Writing rulkd/model.py\n"}
+,{"stream_name":"stdout","time":14.694168812000001,"data":"Writing rulkd/train.py\n"}
+,{"stream_name":"stdout","time":14.71589625,"data":"Writing rulkd/grid.py\n"}
+,{"stream_name":"stdout","time":14.734743604,"data":"Writing rulkd/amend.py\n"}
+,{"stream_name":"stdout","time":14.7539919,"data":"Writing rulkd/validation_report.py\n"}
+,{"stream_name":"stdout","time":14.771736909,"data":"Writing rulkd/evaluate_test.py\n"}
+,{"stream_name":"stdout","time":14.792051242,"data":"Writing rulkd/costs.py\n"}
+,{"stream_name":"stdout","time":14.815137747,"data":"Writing rulkd/report.py\n"}
+,{"stream_name":"stdout","time":14.834413887,"data":"Writing rulkd/families.py\n"}
+,{"stream_name":"stdout","time":14.857011975,"data":"Writing rulkd/reference.py\n"}
+,{"stream_name":"stdout","time":14.87808733,"data":"Writing rulkd/report_families.py\n"}
+,{"stream_name":"stdout","time":14.896601919,"data":"Writing rulkd/teacher_search.py\n"}
+,{"stream_name":"stdout","time":14.916564247,"data":"Writing rulkd/teacher_report.py\n"}
+,{"stream_name":"stdout","time":14.937432516,"data":"Writing rulkd/teacher_extend.py\n"}
+,{"stream_name":"stdout","time":14.957669689,"data":"Writing rulkd/teacher_extend_report.py\n"}
+,{"stream_name":"stdout","time":14.977266711,"data":"Writing rulkd/age_control.py\n"}
+,{"stream_name":"stdout","time":14.998733446,"data":"Writing rulkd/teacher_age.py\n"}
+,{"stream_name":"stdout","time":15.022147978,"data":"Writing rulkd/fd003.py\n"}
+,{"stream_name":"stdout","time":15.043896575,"data":"Writing rulkd/fd003_lr.py\n"}
+,{"stream_name":"stdout","time":15.086381851,"data":"Writing tests/test_protocol.py\n"}
+,{"stream_name":"stdout","time":16.8484873,"data":"data: /kaggle/input/datasets/behrad3d/nasa-cmaps/CMaps\n"}
+,{"stream_name":"stdout","time":59.137872478,"data":"restored 474 result files from earlier versions\n"}
+,{"stream_name":"stdout","time":69.041702615,"data":"torch 2.11.0+cu128 cuda True Tesla T4\n"}
+,{"stream_name":"stdout","time":165.932639903,"data":"........................................................................ [ 62%]\n"}
+,{"stream_name":"stdout","time":165.932672587,"data":"...........................................                              [100%]\n"}
+,{"stream_name":"stdout","time":165.932678362,"data":"115 passed in 86.02s (0:01:26)\n"}
+,{"stream_name":"stdout","time":165.932683589,"data":"\n"}
+,{"stream_name":"stdout","time":168.009629921,"data":"== learning-rate ladder FD003 D from {'dropout': 0.1, 'lr': 0.005, 'noise': 0.2, 'wd': 0.1}, with the cycle number\r\n"}
+,{"stream_name":"stdout","time":195.03351754,"data":"FD003_D_alone_s0_3f41309f          lr 0.005 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 10.47 val 9.166 | best epoch 40/60   27s\r\n"}
+,{"stream_name":"stdout","time":210.73910844,"data":"FD003_D_alone_s1_2eae4aee          lr 0.005 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.41 val 11.549 | best epoch 17/37   16s\r\n"}
+,{"stream_name":"stdout","time":245.681907288,"data":"FD003_D_alone_s2_5d3f81bd          lr 0.005 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 8.43 val 12.070 | best epoch 61/81   35s\r\n"}
+,{"stream_name":"stdout","time":260.313219926,"data":"FD003_D_alone_s0_67f91884          lr 0.01 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 11.36 val 9.352 | best epoch 14/34   15s\r\n"}
+,{"stream_name":"stdout","time":289.071824169,"data":"FD003_D_alone_s1_6e93820f          lr 0.01 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 8.70 val 11.335 | best epoch 48/68   29s\r\n"}
+,{"stream_name":"stdout","time":307.817453363,"data":"FD003_D_alone_s2_eae6e354          lr 0.01 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.26 val 12.048 | best epoch 23/43   19s\r\n"}
+,{"stream_name":"stdout","time":338.2038329,"data":"FD003_D_alone_s0_24fe79b9          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 11.97 val 9.399 | best epoch 51/71   30s\r\n"}
+,{"stream_name":"stdout","time":353.99321414,"data":"FD003_D_alone_s1_a1c5aeba          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.76 val 10.839 | best epoch 17/37   16s\r\n"}
+,{"stream_name":"stdout","time":368.279977871,"data":"FD003_D_alone_s2_771bdacd          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.52 val 11.854 | best epoch 13/33   14s\r\n"}
+,{"stream_name":"stdout","time":388.074240549,"data":"FD003_D_alone_s0_58515a91          lr 0.03 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 10.12 val 9.622 | best epoch 26/46   20s\r\n"}
+,{"stream_name":"stdout","time":410.373462506,"data":"FD003_D_alone_s1_0d913f2f          lr 0.03 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.82 val 11.355 | best epoch 33/53   22s\r\n"}
+,{"stream_name":"stdout","time":448.946897219,"data":"FD003_D_alone_s2_382bbf6e          lr 0.03 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 8.96 val 11.615 | best epoch 70/90   39s\r\n"}
+,{"stream_name":"stdout","time":448.946927997,"data":"   chosen {'dropout': 0.1, 'lr': 0.02, 'noise': 0.2, 'wd': 0.1} (seeds 0-2 mean with age 10.697)\r\n"}
+,{"stream_name":"stdout","time":448.946933837,"data":"== learning-rate ladder FD003 B from {'dropout': 0.5, 'lr': 0.005, 'noise': 0.1, 'wd': 0.1}, with the cycle number\r\n"}
+,{"stream_name":"stdout","time":479.83109839,"data":"FD003_B_alone_s0_4d2275cc          lr 0.005 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 7.94 val 10.426 | best epoch 26/46   31s\r\n"}
+,{"stream_name":"stdout","time":520.0702174,"data":"FD003_B_alone_s1_db05f330          lr 0.005 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.07 val 11.743 | best epoch 41/61   40s\r\n"}
+,{"stream_name":"stdout","time":553.537234217,"data":"FD003_B_alone_s2_8d9ad7bb          lr 0.005 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.10 val 12.766 | best epoch 29/49   33s\r\n"}
+,{"stream_name":"stdout","time":573.881927122,"data":"FD003_B_alone_s0_e64bee68          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 9.93 val 10.643 | best epoch 10/30   20s\r\n"}
+,{"stream_name":"stdout","time":606.087869698,"data":"FD003_B_alone_s1_59d76528          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.47 val 11.672 | best epoch 29/49   32s\r\n"}
+,{"stream_name":"stdout","time":646.425034032,"data":"FD003_B_alone_s2_51e1fccf          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 9.54 val 12.474 | best epoch 39/59   40s\r\n"}
+,{"stream_name":"stdout","time":666.822661671,"data":"FD003_B_alone_s0_3e52e5ae          lr 0.02 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 10.86 val 11.426 | best epoch 10/30   20s\r\n"}
+,{"stream_name":"stdout","time":698.881918886,"data":"FD003_B_alone_s1_fdb33c26          lr 0.02 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.87 val 11.085 | best epoch 29/49   32s\r\n"}
+,{"stream_name":"stdout","time":723.760895712,"data":"FD003_B_alone_s2_1f2075f1          lr 0.02 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 10.10 val 12.749 | best epoch 17/37   25s\r\n"}
+,{"stream_name":"stdout","time":723.760932417,"data":"   chosen {'dropout': 0.5, 'lr': 0.01, 'noise': 0.1, 'wd': 0.1} (seeds 0-2 mean with age 11.596)\r\n"}
+,{"stream_name":"stdout","time":723.760939468,"data":"settings frozen: results/configs_frozen_fd003_lr.json\r\n"}
+,{"stream_name":"stdout","time":723.76094494,"data":"== confirmation with the cycle number, seeds [6, 7, 8, 9, 10]\r\n"}
+,{"stream_name":"stdout","time":744.160453023,"data":"FD003_B_alone_s6_80b70f4b          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.94 val 10.680 | best epoch 10/30   20s\r\n"}
+,{"stream_name":"stdout","time":778.157854542,"data":"FD003_B_alone_s7_2f33e06c          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 9.29 val 10.219 | best epoch 32/52   34s\r\n"}
+,{"stream_name":"stdout","time":822.148391048,"data":"FD003_B_alone_s8_a80cccd2          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.71 val 10.148 | best epoch 47/67   44s\r\n"}
+,{"stream_name":"stdout","time":847.550500228,"data":"FD003_B_alone_s9_2b68c04d          lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 9.73 val 10.847 | best epoch 18/38   25s\r\n"}
+,{"stream_name":"stdout","time":879.827531436,"data":"FD003_B_alone_s10_ad674e39         lr 0.01 p 0.5 wd 0.1 a 0 b 0 noise 0.1 age 1 | train 8.17 val 12.247 | best epoch 27/47   32s\r\n"}
+,{"stream_name":"stdout","time":895.210724067,"data":"FD003_D_alone_s6_43de45a0          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 10.64 val 9.899 | best epoch 16/36   15s\r\n"}
+,{"stream_name":"stdout","time":909.90891841,"data":"FD003_D_alone_s7_9f00c035          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 10.59 val 10.574 | best epoch 15/35   15s\r\n"}
+,{"stream_name":"stdout","time":926.652594374,"data":"FD003_D_alone_s8_cf5ec779          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.44 val 9.626 | best epoch 20/40   17s\r\n"}
+,{"stream_name":"stdout","time":951.327140939,"data":"FD003_D_alone_s9_de435017          lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.50 val 9.116 | best epoch 38/58   25s\r\n"}
+,{"stream_name":"stdout","time":966.492302916,"data":"FD003_D_alone_s10_826f7e8c         lr 0.02 p 0.1 wd 0.1 a 0 b 0 noise 0.2 age 1 | train 9.45 val 11.113 | best epoch 15/35   15s\r\n"}
+,{"stream_name":"stdout","time":966.492337808,"data":"done: 31 new runs in 13.3 min\r\n"}
+,{"stream_name":"stdout","time":966.543257788,"data":"Section 24 (FD003, validation only, every model with the cycle number, seeds [6, 7, 8, 9, 10])\r\n"}
+,{"stream_name":"stdout","time":966.543281425,"data":"\r\n"}
+,{"stream_name":"stdout","time":966.543287211,"data":"Students in scope (step-2 learning rate 0.005): D B\r\n"}
+,{"stream_name":"stdout","time":966.543303572,"data":"\r\n"}
+,{"stream_name":"stdout","time":966.543307409,"data":"Decision (section 24.3)\r\n"}
+,{"stream_name":"stdout","time":966.543311472,"data":"dataset  teacher_mean  teacher_sd best_student  best_student_mean  best_student_sd  margin  teacher_lead  teacher_wins                 verdict                                                                              rule outcome\r\n"}
+,{"stream_name":"stdout","time":966.543317654,"data":"  FD003          9.53        0.39            D             10.066            0.787   0.787         0.536             4 teacher not established 24.3 primary: 19.5 on the age arm, in-scope students at their section 24 settings      I2\r\n"}
+,{"stream_name":"stdout","time":966.543322436,"data":"\r\n"}
+,{"stream_name":"stdout","time":966.543326045,"data":"Teacher lead over each student\r\n"}
+,{"stream_name":"stdout","time":966.543329849,"data":"dataset student  student_mean  student_sd  teacher_lead  teacher_wins  nothing_to_distil\r\n"}
+,{"stream_name":"stdout","time":966.543333976,"data":"  FD003       D        10.066       0.787         0.536             4               True\r\n"}
+,{"stream_name":"stdout","time":966.543338021,"data":"  FD003       A        10.349       0.676         0.819             5              False\r\n"}
+,{"stream_name":"stdout","time":966.543341863,"data":"  FD003       B        10.828       0.847         1.298             5              False\r\n"}
+,{"stream_name":"stdout","time":966.543345792,"data":"  FD003       C        11.877       0.406         2.347             5              False\r\n"}
+,{"stream_name":"stdout","time":966.543349814,"data":"\r\n"}
+,{"stream_name":"stdout","time":966.543353487,"data":"Chosen learning rates\r\n"}
+,{"stream_name":"stdout","time":966.543364854,"data":"model  start_lr  chosen_lr  changed  at_end_of_continuation\r\n"}
+,{"stream_name":"stdout","time":966.543368916,"data":"    D     0.005       0.02     True                   False\r\n"}
+,{"stream_name":"stdout","time":966.543372706,"data":"    B     0.005       0.01     True                   False\r\n"}
+,{"stream_name":"stdout","time":966.543376607,"data":"\r\n"}
+,{"stream_name":"stdout","time":966.54338025,"data":"Ladder steps (scored on seeds 0-2 with the cycle number)\r\n"}
+,{"stream_name":"stdout","time":966.543384267,"data":"model setting  value  score  best_before  accepted\r\n"}
+,{"stream_name":"stdout","time":966.5433881,"data":"    D      lr   0.01 10.912       10.928      True\r\n"}
+,{"stream_name":"stdout","time":966.543391918,"data":"    D      lr   0.02 10.697       10.912      True\r\n"}
+,{"stream_name":"stdout","time":966.54339566,"data":"    D      lr   0.03 10.864       10.697     False\r\n"}
+,{"stream_name":"stdout","time":966.543399423,"data":"    B      lr   0.01 11.596       11.645      True\r\n"}
+,{"stream_name":"stdout","time":966.543403299,"data":"    B      lr   0.02 11.754       11.596     False\r\n"}
+,{"stream_name":"stdout","time":966.543407161,"data":"\r\n"}
+,{"stream_name":"stdout","time":966.543410752,"data":"Runs\r\n"}
+,{"stream_name":"stdout","time":966.54341437,"data":"    stage model    lr  params    val  val_sd  train    best_epochs     epochs_run  hit_cap\r\n"}
+,{"stream_name":"stdout","time":966.543418712,"data":"    final     T 0.002  103553  9.530   0.390  9.522 43 26 16 25 27 63 46 36 45 47        0\r\n"}
+,{"stream_name":"stdout","time":966.543422938,"data":"    final     D 0.020     993 10.066   0.787  9.925 16 15 20 38 15 36 35 40 58 35        0\r\n"}
+,{"stream_name":"stdout","time":966.543428096,"data":"section23     D 0.005     993 10.256   0.515  9.536 67 43 20 56 45 87 63 40 76 65        0\r\n"}
+,{"stream_name":"stdout","time":966.543447807,"data":"    final     A 0.002   18657 10.349   0.676 10.173 14 26 23 10 26 34 46 43 30 46        0\r\n"}
+,{"stream_name":"stdout","time":966.543451563,"data":"    final     B 0.010    5233 10.828   0.847  8.967 10 32 47 18 27 30 52 67 38 47        0\r\n"}
+,{"stream_name":"stdout","time":966.543455189,"data":"section23     B 0.005    5233 11.001   0.894  8.511 18 32 31 33 38 38 52 51 53 58        0\r\n"}
+,{"stream_name":"stdout","time":966.543458861,"data":"    final     C 0.001    3009 11.877   0.406 11.492 25 26 24 26 32 45 46 44 46 52        0\r\n"}
+,{"stream_name":"stdout","time":966.54346249,"data":"\r\n"}
+,{"stream_name":"stderr","time":970.765049632,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":970.765096201,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":971.011193201,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":971.011230528,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":971.959133974,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":972.058713864,"data":"[NbConvertApp] Writing 298671 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":974.491671109,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":975.828025526,"data":"[NbConvertApp] Writing 1590032 bytes to __results__.html\n"}
+]

@@ -1,0 +1,49 @@
+dataset,frac,model,kd,question,other,delta,margin,main_better_seeds,other_better_seeds,verdict
+FD003,0.1,D,kd_out,Q2,T_f,-0.1455619429859425,2.5067221336682453,2,3,no detectable difference
+FD003,0.1,D,kd_out,Q3,S_full,0.018977838832363148,2.5067221336682453,2,3,no detectable difference
+FD003,0.1,D,kd_attn,Q2,T_f,-0.2305159405235564,2.5315324971635227,2,3,no detectable difference
+FD003,0.1,D,kd_attn,Q3,S_full,-3.8466677490441796,2.5315324971635227,1,4,other better
+FD003,0.1,A,kd_out,Q2,T_f,2.4215804091432993,4.263854657222726,5,0,no detectable difference
+FD003,0.1,A,kd_out,Q3,S_full,1.597037736115535,4.263854657222726,4,1,no detectable difference
+FD003,0.1,A,kd_attn,Q2,T_f,4.666474069964398,5.497350883335613,5,0,no detectable difference
+FD003,0.1,A,kd_attn,Q3,S_full,3.8590699120442196,5.497350883335613,4,1,no detectable difference
+FD003,0.1,B,kd_out,Q2,T_f,1.2802701194494936,2.1414912190295574,5,0,no detectable difference
+FD003,0.1,B,kd_out,Q3,S_full,1.323387333553864,2.1414912190295574,5,0,no detectable difference
+FD003,0.1,B,kd_attn,Q2,T_f,2.475192159879903,4.3538116046974755,5,0,no detectable difference
+FD003,0.1,B,kd_attn,Q3,S_full,2.4029477536100856,4.3538116046974755,5,0,no detectable difference
+FD003,0.1,C,kd_out,Q2,T_f,1.2765496671360097,3.8143372912750033,4,1,no detectable difference
+FD003,0.1,C,kd_out,Q3,S_full,-0.7118755533881185,3.8143372912750033,1,4,no detectable difference
+FD003,0.1,C,kd_attn,Q2,T_f,1.4416123758961703,3.1011021688801033,5,0,no detectable difference
+FD003,0.1,C,kd_attn,Q3,S_full,-0.7462507701925603,3.1011021688801033,1,4,no detectable difference
+FD003,0.25,D,kd_out,Q2,T_f,4.003339026035913,0.3352854205873001,5,0,main better
+FD003,0.25,D,kd_out,Q3,S_full,0.061923277706169344,0.3352854205873001,3,2,no detectable difference
+FD003,0.25,D,kd_attn,Q2,T_f,4.909892614592238,0.5188681655139714,5,0,main better
+FD003,0.25,D,kd_attn,Q3,S_full,-0.7082557253054151,0.5188681655139714,1,4,other better
+FD003,0.25,A,kd_out,Q2,T_f,4.331792621309971,0.7730255060014343,5,0,main better
+FD003,0.25,A,kd_out,Q3,S_full,-0.47020268717234615,0.7730255060014343,2,3,no detectable difference
+FD003,0.25,A,kd_attn,Q2,T_f,4.692008134336875,0.5523694205027989,5,0,main better
+FD003,0.25,A,kd_attn,Q3,S_full,-0.03879781805972726,0.5523694205027989,2,3,no detectable difference
+FD003,0.25,B,kd_out,Q2,T_f,3.133318554002223,4.462140376758425,4,1,no detectable difference
+FD003,0.25,B,kd_out,Q3,S_full,2.140119670844051,4.462140376758425,4,1,no detectable difference
+FD003,0.25,B,kd_attn,Q2,T_f,4.087020623952643,4.365031325244801,4,1,no detectable difference
+FD003,0.25,B,kd_attn,Q3,S_full,0.862502083589213,4.365031325244801,4,1,no detectable difference
+FD003,0.25,C,kd_out,Q2,T_f,0.7832112054174623,3.7128215783220866,4,1,no detectable difference
+FD003,0.25,C,kd_out,Q3,S_full,-0.33182761274068184,3.7128215783220866,0,5,no detectable difference
+FD003,0.25,C,kd_attn,Q2,T_f,1.9407709253262446,3.8551144902573977,4,1,no detectable difference
+FD003,0.25,C,kd_attn,Q3,S_full,-0.47093015547374684,3.8551144902573977,1,4,no detectable difference
+FD003,0.5,D,kd_out,Q2,T_f,0.5988551898640004,0.46425208916545,5,0,main better
+FD003,0.5,D,kd_out,Q3,S_full,-0.2409349510773655,0.46425208916545,2,3,no detectable difference
+FD003,0.5,D,kd_attn,Q2,T_f,0.8673193782865702,0.5294823560680318,5,0,main better
+FD003,0.5,D,kd_attn,Q3,S_full,-0.2490454757438645,0.5294823560680318,2,3,no detectable difference
+FD003,0.5,A,kd_out,Q2,T_f,0.8738646744251692,0.7305727427047802,4,1,main better
+FD003,0.5,A,kd_out,Q3,S_full,-0.2610262434027,0.7305727427047802,2,3,no detectable difference
+FD003,0.5,A,kd_attn,Q2,T_f,1.1403081981610264,0.36548202604754604,5,0,main better
+FD003,0.5,A,kd_attn,Q3,S_full,-0.12911712991854252,0.36548202604754604,1,4,no detectable difference
+FD003,0.5,B,kd_out,Q2,T_f,0.09885083579629139,0.8566973253462985,3,2,no detectable difference
+FD003,0.5,B,kd_out,Q3,S_full,0.22619409772479493,0.8566973253462985,2,3,no detectable difference
+FD003,0.5,B,kd_attn,Q2,T_f,1.1218353351743442,0.5708693775466929,5,0,main better
+FD003,0.5,B,kd_attn,Q3,S_full,0.6162087802491758,0.5708693775466929,5,0,main better
+FD003,0.5,C,kd_out,Q2,T_f,0.13267366984271334,1.1696879488356333,3,2,no detectable difference
+FD003,0.5,C,kd_out,Q3,S_full,0.16730224256853,1.1696879488356333,4,1,no detectable difference
+FD003,0.5,C,kd_attn,Q2,T_f,0.8778193769935996,0.4467486948694531,4,1,main better
+FD003,0.5,C,kd_attn,Q3,S_full,0.35123954711297856,0.4467486948694531,2,3,no detectable difference

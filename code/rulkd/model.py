@@ -32,9 +32,9 @@ class Block(nn.Module):
 
 
 class RULTransformer(nn.Module):
-    def __init__(self, d, n_layers, n_heads, dropout=0.0, window=WINDOW):
+    def __init__(self, d, n_layers, n_heads, dropout=0.0, window=WINDOW, n_inputs=N_SENSORS):
         super().__init__()
-        self.proj = nn.Linear(N_SENSORS, d)
+        self.proj = nn.Linear(n_inputs, d)
         self.pos = nn.Parameter(torch.empty(1, window, d).normal_(0.0, 0.02))
         self.blocks = nn.ModuleList([Block(d, n_heads, dropout) for _ in range(n_layers)])
         self.norm = nn.LayerNorm(d)
@@ -117,8 +117,13 @@ def family(name):
     raise KeyError(name)
 
 
-def build(name, dropout=0.0, window=WINDOW):
+def build(name, dropout=0.0, window=WINDOW, n_inputs=N_SENSORS):
+    """n_inputs (section 21: 15 with the cycle number) is supported for the time-attention Transformers only."""
     fam = family(name)
+    if n_inputs != N_SENSORS:
+        assert fam == "time_transformer", "n_inputs is only supported for the time-attention Transformers"
+        d, n_layers, n_heads = SIZES[name]
+        return RULTransformer(d, n_layers, n_heads, dropout, window, n_inputs)
     if fam == "lstm":
         hidden, n_layers = LSTM_SIZES[name]
         return RULLSTM(hidden, n_layers, dropout)

@@ -1,0 +1,168 @@
+Section 23 (FD003, validation only)
+
+Decisions (section 23.4)
+dataset  teacher_mean  teacher_sd best_student  best_student_mean  best_student_sd  margin  teacher_lead  teacher_wins                 verdict                                              rule outcome
+  FD003        12.806       0.951            D             12.581            0.823   0.823        -0.224             2 teacher not established  19.5 on seeds 1-5, step-1 settings (information)        
+  FD003        11.482       0.594            A             11.342            0.528   0.528        -0.139             2 teacher not established 23.4 primary: 19.5 on seeds 6-10, step-2 settings      G2
+  FD003         9.530       0.390            D             10.256            0.515   0.515         0.726             5     teacher established  23.4 with age on both sides: 19.5 on the age arm      H1
+
+Teacher lead over each student
+dataset student  student_mean  student_sd  teacher_lead  teacher_wins  nothing_to_distil              arm
+  FD003       D        12.581       0.823        -0.224             2               True  step1 seeds 1-5
+  FD003       A        12.827       1.226         0.022             2               True  step1 seeds 1-5
+  FD003       B        12.867       0.897         0.062             2               True  step1 seeds 1-5
+  FD003       C        13.041       1.021         0.235             3               True  step1 seeds 1-5
+  FD003       D        11.432       0.461        -0.050             2               True step2 seeds 6-10
+  FD003       A        11.342       0.528        -0.139             2               True step2 seeds 6-10
+  FD003       B        12.156       0.820         0.674             4               True step2 seeds 6-10
+  FD003       C        12.610       0.858         1.129             5              False step2 seeds 6-10
+  FD003       D        10.256       0.515         0.726             5              False   age seeds 6-10
+  FD003       A        10.349       0.676         0.819             5              False   age seeds 6-10
+  FD003       B        11.001       0.894         1.471             5              False   age seeds 6-10
+  FD003       C        11.877       0.406         2.347             5              False   age seeds 6-10
+
+Settings: step 1 (search) and step 2 (extension)
+model                                                   step1                                                   step2  changed at_ladder_end
+    T  {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}  {"dropout": 0.0, "lr": 0.002, "noise": 0.2, "wd": 1.0}     True       dropout
+    D  {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 0.1}  {"dropout": 0.1, "lr": 0.005, "noise": 0.2, "wd": 0.1}     True            lr
+    A {"dropout": 0.1, "lr": 0.001, "noise": null, "wd": 1.0} {"dropout": 0.0, "lr": 0.002, "noise": null, "wd": 1.0}     True       dropout
+    B  {"dropout": 0.5, "lr": 0.001, "noise": 0.1, "wd": 0.1}  {"dropout": 0.5, "lr": 0.005, "noise": 0.1, "wd": 0.1}     True            lr
+    C  {"dropout": 0.1, "lr": 0.001, "noise": 0.1, "wd": 1.0}  {"dropout": 0.0, "lr": 0.001, "noise": 0.1, "wd": 1.0}     True       dropout
+
+Runs
+     stage model  params    val  val_sd  train    best_epochs        epochs_run  hit_cap
+     step1     T  103489 12.806   0.951 10.231 38 37 32 10 10    58 57 52 30 30        0
+     step1     D     985 12.581   0.823 10.893 54 57 67 69 59    74 77 87 89 79        0
+     step1     A   18625 12.827   1.226 10.711 15 30 33 12 39    35 50 53 32 59        0
+     step1     B    5217 12.867   0.897 10.125 67 70 55 31 57    87 90 75 51 77        0
+     step1     C    2993 13.041   1.021 12.191 42 23 22 19 75    62 43 42 39 95        0
+     step2     T  103489 11.482   0.594 10.389   34 18 18 7 9    54 38 38 27 29        0
+step1_late     T  103489 11.977   0.776 10.071 51 28 28 53 11    71 48 48 73 31        0
+     step2     D     985 11.432   0.461 11.132 43 28 15 63 25    63 48 35 83 45        0
+step1_late     D     985 11.939   0.702 10.619 85 81 59 95 57 105 101 79 115 77        0
+     step2     A   18625 11.342   0.528 11.381 40 13 12 38 26    60 33 32 58 46        0
+step1_late     A   18625 12.272   0.783 10.716 36 19 76 18 21    56 39 96 38 41        0
+     step2     B    5217 12.156   0.820 10.072 67 18 30 34 17    87 38 50 54 37        0
+step1_late     B    5217 13.146   1.385  9.643 58 78 66 47 56    78 98 86 67 76        0
+     step2     C    2993 12.610   0.858 12.136 34 32 24 18 29    54 52 44 38 49        0
+step1_late     C    2993 12.720   0.843 11.914 39 18 30 29 30    59 38 50 49 50        0
+       age     T  103553  9.530   0.390  9.522 43 26 16 25 27    63 46 36 45 47        0
+       age     D     993 10.256   0.515  9.536 67 43 20 56 45    87 63 40 76 65        0
+       age     A   18657 10.349   0.676 10.173 14 26 23 10 26    34 46 43 30 46        0
+       age     B    5233 11.001   0.894  8.511 18 32 31 33 38    38 52 51 53 58        0
+       age     C    3009 11.877   0.406 11.492 25 26 24 26 32    45 46 44 46 52        0
+
+For information: section 21.4 on the students (outcome read on S* without age)
+dataset s_star  delta  margin  wins_with outcome
+  FD003      A  0.993   0.528          4      E1
+dataset student  mean_without  sd_without  mean_with  sd_with  delta  margin  wins_with  materially_helps
+  FD003       D        11.432       0.461     10.256    0.515  1.175   0.461          5              True
+  FD003       A        11.342       0.528     10.349    0.676  0.993   0.528          4              True
+  FD003       B        12.156       0.820     11.001    0.894  1.155   0.820          5              True
+  FD003       C        12.610       0.858     11.877    0.406  0.733   0.858          4             False
+
+For information: T's gain from the cycle number
+dataset  mean_without  sd_without  mean_with  sd_with  delta  margin  wins_with  materially_helps
+  FD003        11.482       0.594       9.53     0.39  1.951   0.594          5              True
+
+Sanity check: constant predictor
+ seed  constant  worst_run  all_below_half
+    6    41.725     13.451            True
+    7    41.165     11.960            True
+    8    41.167     12.014            True
+    9    41.824     13.602            True
+   10    42.566     13.384            True
+
+Trials (seed 0 search; ladder steps scored on seeds 0-2)
+ stage model    step    lr  dropout   wd  noise  score accepted  value  best_before
+search     T       1 0.001      0.1 0.01    NaN 12.636     None    NaN          NaN
+search     T       1 0.001      0.3 0.01    NaN 14.471     None    NaN          NaN
+search     T       1 0.001      0.5 0.01    NaN 16.880     None    NaN          NaN
+search     T       1 0.000      0.1 0.01    NaN 12.699     None    NaN          NaN
+search     T       1 0.000      0.3 0.01    NaN 14.846     None    NaN          NaN
+search     T       1 0.000      0.5 0.01    NaN 16.805     None    NaN          NaN
+search     T       1 0.000      0.1 0.01    NaN 12.976     None    NaN          NaN
+search     T       1 0.000      0.3 0.01    NaN 14.976     None    NaN          NaN
+search     T       1 0.000      0.5 0.01    NaN 17.480     None    NaN          NaN
+search     T       2 0.001      0.1 0.10    NaN 12.407     None    NaN          NaN
+search     T       2 0.001      0.1 1.00    NaN 11.353     None    NaN          NaN
+search     T       3 0.001      0.1 1.00   0.05 11.145     None    NaN          NaN
+search     T       3 0.001      0.1 1.00   0.10 10.884     None    NaN          NaN
+search     T       3 0.001      0.1 1.00   0.20 10.133     None    NaN          NaN
+search     D       1 0.001      0.1 0.01    NaN 11.154     None    NaN          NaN
+search     D       1 0.001      0.3 0.01    NaN 11.897     None    NaN          NaN
+search     D       1 0.001      0.5 0.01    NaN 13.659     None    NaN          NaN
+search     D       1 0.000      0.1 0.01    NaN 11.347     None    NaN          NaN
+search     D       1 0.000      0.3 0.01    NaN 12.480     None    NaN          NaN
+search     D       1 0.000      0.5 0.01    NaN 13.812     None    NaN          NaN
+search     D       1 0.000      0.1 0.01    NaN 11.509     None    NaN          NaN
+search     D       1 0.000      0.3 0.01    NaN 13.628     None    NaN          NaN
+search     D       1 0.000      0.5 0.01    NaN 23.193     None    NaN          NaN
+search     D       2 0.001      0.1 0.10    NaN 10.535     None    NaN          NaN
+search     D       2 0.001      0.1 1.00    NaN 11.221     None    NaN          NaN
+search     D       3 0.001      0.1 0.10   0.05 10.809     None    NaN          NaN
+search     D       3 0.001      0.1 0.10   0.10 10.209     None    NaN          NaN
+search     D       3 0.001      0.1 0.10   0.20 10.020     None    NaN          NaN
+search     A       1 0.001      0.1 0.01    NaN 12.833     None    NaN          NaN
+search     A       1 0.001      0.3 0.01    NaN 15.089     None    NaN          NaN
+search     A       1 0.001      0.5 0.01    NaN 15.467     None    NaN          NaN
+search     A       1 0.000      0.1 0.01    NaN 13.214     None    NaN          NaN
+search     A       1 0.000      0.3 0.01    NaN 14.757     None    NaN          NaN
+search     A       1 0.000      0.5 0.01    NaN 16.014     None    NaN          NaN
+search     A       1 0.000      0.1 0.01    NaN 12.953     None    NaN          NaN
+search     A       1 0.000      0.3 0.01    NaN 14.897     None    NaN          NaN
+search     A       1 0.000      0.5 0.01    NaN 16.302     None    NaN          NaN
+search     A       2 0.001      0.1 0.10    NaN 12.792     None    NaN          NaN
+search     A       2 0.001      0.1 1.00    NaN 10.268     None    NaN          NaN
+search     A       3 0.001      0.1 1.00   0.05 10.806     None    NaN          NaN
+search     A       3 0.001      0.1 1.00   0.10 11.155     None    NaN          NaN
+search     A       3 0.001      0.1 1.00   0.20 11.480     None    NaN          NaN
+search     B       1 0.001      0.1 0.01    NaN 12.271     None    NaN          NaN
+search     B       1 0.001      0.3 0.01    NaN 14.594     None    NaN          NaN
+search     B       1 0.001      0.5 0.01    NaN 11.409     None    NaN          NaN
+search     B       1 0.000      0.1 0.01    NaN 12.584     None    NaN          NaN
+search     B       1 0.000      0.3 0.01    NaN 14.110     None    NaN          NaN
+search     B       1 0.000      0.5 0.01    NaN 13.714     None    NaN          NaN
+search     B       1 0.000      0.1 0.01    NaN 13.435     None    NaN          NaN
+search     B       1 0.000      0.3 0.01    NaN 14.118     None    NaN          NaN
+search     B       1 0.000      0.5 0.01    NaN 13.949     None    NaN          NaN
+search     B       2 0.001      0.5 0.10    NaN 11.203     None    NaN          NaN
+search     B       2 0.001      0.5 1.00    NaN 11.568     None    NaN          NaN
+search     B       3 0.001      0.5 0.10   0.05 11.069     None    NaN          NaN
+search     B       3 0.001      0.5 0.10   0.10 10.878     None    NaN          NaN
+search     B       3 0.001      0.5 0.10   0.20 11.312     None    NaN          NaN
+search     C       1 0.001      0.1 0.01    NaN 12.236     None    NaN          NaN
+search     C       1 0.001      0.3 0.01    NaN 12.547     None    NaN          NaN
+search     C       1 0.001      0.5 0.01    NaN 13.531     None    NaN          NaN
+search     C       1 0.000      0.1 0.01    NaN 12.326     None    NaN          NaN
+search     C       1 0.000      0.3 0.01    NaN 12.329     None    NaN          NaN
+search     C       1 0.000      0.5 0.01    NaN 13.473     None    NaN          NaN
+search     C       1 0.000      0.1 0.01    NaN 12.523     None    NaN          NaN
+search     C       1 0.000      0.3 0.01    NaN 12.581     None    NaN          NaN
+search     C       1 0.000      0.5 0.01    NaN 24.288     None    NaN          NaN
+search     C       2 0.001      0.1 0.10    NaN 11.944     None    NaN          NaN
+search     C       2 0.001      0.1 1.00    NaN 10.535     None    NaN          NaN
+search     C       3 0.001      0.1 1.00   0.05 10.665     None    NaN          NaN
+search     C       3 0.001      0.1 1.00   0.10 10.379     None    NaN          NaN
+search     C       3 0.001      0.1 1.00   0.20 11.912     None    NaN          NaN
+extend     T   noise   NaN      NaN  NaN    NaN 12.323    False  0.300       12.245
+extend     T      wd   NaN      NaN  NaN    NaN 12.714    False  3.000       12.245
+extend     T      lr   NaN      NaN  NaN    NaN 11.462     True  0.002       12.245
+extend     T      lr   NaN      NaN  NaN    NaN 11.814    False  0.003       11.462
+extend     T dropout   NaN      NaN  NaN    NaN 10.995     True  0.000       11.462
+extend     D   noise   NaN      NaN  NaN    NaN 12.574    False  0.300       11.925
+extend     D      lr   NaN      NaN  NaN    NaN 11.681     True  0.002       11.925
+extend     D      lr   NaN      NaN  NaN    NaN 11.506     True  0.003       11.681
+extend     D      lr   NaN      NaN  NaN    NaN 11.485     True  0.005       11.506
+extend     D dropout   NaN      NaN  NaN    NaN 11.525    False  0.000       11.485
+extend     A      wd   NaN      NaN  NaN    NaN 13.089    False  3.000       12.248
+extend     A      lr   NaN      NaN  NaN    NaN 12.113     True  0.002       12.248
+extend     A      lr   NaN      NaN  NaN    NaN 12.612    False  0.003       12.113
+extend     A dropout   NaN      NaN  NaN    NaN 11.457     True  0.000       12.113
+extend     B      lr   NaN      NaN  NaN    NaN 12.203     True  0.002       12.211
+extend     B      lr   NaN      NaN  NaN    NaN 12.060     True  0.003       12.203
+extend     B      lr   NaN      NaN  NaN    NaN 11.903     True  0.005       12.060
+extend     B dropout   NaN      NaN  NaN    NaN 12.277    False  0.700       11.903
+extend     C      wd   NaN      NaN  NaN    NaN 16.845    False  3.000       12.403
+extend     C      lr   NaN      NaN  NaN    NaN 12.761    False  0.002       12.403
+extend     C dropout   NaN      NaN  NaN    NaN 11.977     True  0.000       12.403

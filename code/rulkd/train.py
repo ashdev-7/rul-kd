@@ -18,12 +18,14 @@ CLIP = 1.0
 EPS = 1e-8
 
 DEFAULTS = {"lr": 1e-3, "dropout": 0.0, "wd": 1e-4, "alpha": 0.0, "beta": 0.0,
-            "max_epochs": 60, "patience": 10, "teacher": None, "init": None, "frac": None, "window": None}
+            "max_epochs": 60, "patience": 10, "teacher": None, "init": None, "frac": None, "window": None,
+            "noise": None, "age": None}
 HASH_KEYS = ("dataset", "model", "arm", "seed", "lr", "dropout", "wd", "alpha", "beta",
              "max_epochs", "patience", "teacher")
-# Amendment A (section 17) and B (section 18) keys enter the hash only when set, so earlier names are unchanged;
-# window None means data.WINDOW (30)
-OPTIONAL_KEYS = ("init", "frac", "window")
+# Amendment A (section 17), B (section 18), C (section 19) and E (section 21) keys enter the hash only when set,
+# so earlier names are unchanged; window None means data.WINDOW (30); noise None means no input noise; age None
+# means no cycle-number input
+OPTIONAL_KEYS = ("init", "frac", "window", "noise", "age")
 ENSEMBLE_SEP = "+"
 
 
@@ -39,6 +41,19 @@ def window_of(cfg):
     return data.WINDOW if cfg.get("window") is None else cfg["window"]
 
 
+def n_inputs_of(cfg):
+    return model.N_SENSORS + 1 if cfg.get("age") else model.N_SENSORS
+
+
+def add_noise(xb, sigma, age):
+    """Section 19.3: fresh Gaussian noise on every training window (z-score units, padded rows included).
+    Section 21.2: with age, the cycle-number column gets none."""
+    eps = torch.randn(xb.shape, device=xb.device)
+    if age:
+        eps[..., model.N_SENSORS:] = 0.0
+    return xb + sigma * eps
+
+
 def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
@@ -52,7 +67,7 @@ def load_run(out_dir, name, device="cpu"):
     """Rebuild the model of a finished run with its best-epoch weights."""
     with open(os.path.join(out_dir, name + ".json")) as f:
         res = json.load(f)
-    net = model.build(res["cfg"]["model"], res["cfg"]["dropout"], window_of(res["cfg"]))
+    net = model.build(res["cfg"]["model"], res["cfg"]["dropout"], window_of(res["cfg"]), n_inputs_of(res["cfg"]))
     net.load_state_dict(torch.load(os.path.join(out_dir, name + ".pt"), map_location=device))
     return net.to(device).eval(), res
 
@@ -112,6 +127,10 @@ def run(cfg, out_dir, data_dir=None, device=None, verbose=False):
     # section 18 adds only 'alone' runs; distillation stays within the time-attention Transformers
     assert cfg["arm"] == "alone" or model.family(cfg["model"]) == "time_transformer"
     assert cfg["window"] is None or cfg["window"] != data.WINDOW, "use window=None for the default window"
+    assert cfg["noise"] is None or cfg["noise"] > 0, "use noise=None for no input noise"
+    assert cfg["age"] in (None, True), "use age=None for no cycle-number input"
+    # section 21 adds only 'alone' runs of the time-attention Transformers
+    assert cfg["age"] is None or (cfg["arm"] == "alone" and model.family(cfg["model"]) == "time_transformer")
     os.makedirs(out_dir, exist_ok=True)
     name = run_name(cfg)
     json_path = os.path.join(out_dir, name + ".json")
@@ -122,7 +141,7 @@ def run(cfg, out_dir, data_dir=None, device=None, verbose=False):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     data_dir = data_dir or data.default_data_dir()
     t0 = time.time()
-    d = data.prepare(data_dir, cfg["dataset"], cfg["seed"], cfg["frac"], window_of(cfg))
+    d = data.prepare(data_dir, cfg["dataset"], cfg["seed"], cfg["frac"], window_of(cfg), bool(cfg["age"]))
     x_tr = torch.from_numpy(d["x_train"]).to(device)
     y_tr = torch.from_numpy(d["y_train"]).to(device)
     x_va = torch.from_numpy(d["x_val"]).to(device)
@@ -135,7 +154,7 @@ def run(cfg, out_dir, data_dir=None, device=None, verbose=False):
     else:
         torch_seed = cfg["seed"] + 100 if cfg["arm"] == "self" else cfg["seed"]
     set_seed(torch_seed)
-    net = model.build(cfg["model"], cfg["dropout"], window_of(cfg)).to(device)
+    net = model.build(cfg["model"], cfg["dropout"], window_of(cfg), n_inputs_of(cfg)).to(device)
 
     teacher = None
     if cfg["teacher"] is not None:
@@ -164,6 +183,9 @@ def run(cfg, out_dir, data_dir=None, device=None, verbose=False):
         for i in range(0, n, BATCH):
             idx = perm[i:i + BATCH]
             xb, yb = x_tr[idx], y_tr[idx]
+            if cfg["noise"] is not None:
+                # a teacher, if any, sees the same noisy window
+                xb = add_noise(xb, cfg["noise"], cfg["age"])
             step += 1
             for g in opt.param_groups:
                 g["lr"] = cfg["lr"] * min(1.0, step / warmup_steps)

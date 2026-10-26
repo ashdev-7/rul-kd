@@ -335,3 +335,198 @@ Read line by line on 2026-10-22 against §5–§8: the losses (`kd_out` blend, K
 | Truncated GBT equals evaluated prediction | asserted inside `measure_families` for FD001/FD002 × window 30/60 (np.array_equal on seed-0 validation windows); run completed, exit 0 ✓ |
 | Network FLOPs | analytic `model.macs` × 2 (tests 19–20 tie them to the FLOP counter / hand-written LSTM) ✓ |
 | Report includes costs | `families_table.csv` regenerated with `inference_ms` for every row ✓ |
+
+### 8.14 §19 harness — checks before any §19 GPU run (2026-10-23/24, local CPU; nothing pushed)
+
+| Check | Result |
+|---|---|
+| Noise off reproduces the committed `train.py` | 4 runs (`T`, `D` × FD001, FD002; seed 3, 3 epochs, CPU), old code vs new: identical run names, identical validation histories at full precision, identical training error, byte-identical weights ✓ |
+| New unit tests 32–38 | 6 passed, 1 GPU-only skipped (test 34, noise determinism on the GPU; runs on Kaggle before any run) ✓ |
+| Full local suite | `pytest -q -rs tests`, 2026-10-24 02:46–02:47 IST: **76 passed, 4 skipped** (all 4 "no GPU": test 24 × 3, test 34) ✓ |
+| End-to-end rehearsal (`scratchpad/rehearse_teacher.py`; budget patched to 1 epoch, patience 1; copies of the 50 §7 seed 1–5 JSONs; separate folder, `results/` untouched) | first attempt stopped by Claude Code for low memory after 71 runs (no frozen file written); resumed, finished-run files skipped by name; tune → freeze (SHA-256 file written) → confirmation: "done: 119 new runs in 21.6 min" ✓ |
+| Plan vs disk | planned 190, new on disk 190, missing 0, unplanned 0 ✓ |
+| Restart | second `main()` call: "done: 0 new runs" ✓ |
+| Independent re-derivation (`scratchpad/check_rehearsal_independent.py`, reads only the raw JSONs, written from §19.3/§19.5 text) | 14 trials for each of the 10 dataset × model cells with exactly the §19.3 grid; all 10 frozen choices re-derived, 0 mismatches; 50 confirmation runs, all at the frozen settings, seeds 1–5; §19.5 numbers (means, S*, sd, margin, lead, wins, verdict) equal `teacher_report` to 3 decimals ✓ |
+| §7 comparison column | `val_s7` in `teacher_search_table.csv` equals the mean of the 50 §7 runs found directly in `results/` (alone, 60 epochs, patience 10, §7 frozen settings, seeds 1–5); max difference 1.8e-15 ✓ |
+| Report outputs | `teacher_search_trials.csv` 140 rows (10 × 14), `teacher_search_table.csv` 10 rows ✓ |
+| Kaggle notebook `code/kaggle/rulkd-teacher-1` (built, **not pushed**) | 16 embedded files: 15 byte-identical to local code, `__init__.py` is the builder's placeholder for an empty file; run cell `python -m rulkd.teacher_search --out results --max-hours 11`; `RUN_TEST = False`; metadata private, GPU, no internet, `behrad3d/nasa-cmaps`, no earlier kernels attached ✓ |
+
+The rehearsal's verdicts ("not established" on both) come from 1-epoch runs and carry no information about §19's outcome; they only show the rule is computed as written.
+
+### 8.15 Kaggle run `ashdev07/rulkd-teacher-1` v1 (Amendment C, 190 GPU runs) — download and checks (2026-10-24, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel status | COMPLETE (checked 11:09 IST); log ends "done: 190 new runs in 170.9 min"; no traceback ✓ |
+| Unit tests on Kaggle (Tesla T4, torch 2.11.0+cu128) | "80 passed in 65.65s", 0 skipped — includes the GPU-only tests 24 (×3) and 34 (noise determinism) ✓ |
+| Sources the run used vs local code | identical: 13 modules and `tests/test_protocol.py`; line endings only: `grid.py`, `report.py`; builder placeholder: `__init__.py` ✓ |
+| Frozen settings | `configs_frozen_teacher.json` matches its `.sha256`; max_epochs 200, patience 20, seeds 1–5 ✓ |
+| Run files | 190 `.json` + 190 `.pt`, none unpaired; planned 190 = on disk, missing 0, unplanned 0; every run name equals the hash of its stored config; device `cuda` for all 190; every run has max_epochs 200, patience 20 ✓ |
+| Parameter counts | T 103,489, A 18,625, B 5,217, C 2,993, D 985 ✓ |
+| Import into `results/` | no name collisions; 382 files copied (4,320 → 4,703 with the log), all byte-identical to the download; kernel log kept as `results/teacher_kaggle_log.json` ✓ |
+| Report | `python -m rulkd.teacher_report --out ../results`, exit 0; `teacher_search_table.csv`, `teacher_search_trials.csv`, `teacher_search_report.txt`; log `results/teacher_report_log.txt` ✓ |
+| Independent re-derivation (`scratchpad/check_rehearsal_independent.py`, budget 200/20) | 0 mismatches in the 10 tuning choices; 50 confirmation runs at the frozen settings; §19.5 means, S*, sd, margin, lead, wins and verdict equal the report ✓ |
+
+### 8.16 §20 harness — checks before the §20 GPU run (2026-10-24, local CPU)
+
+| Check | Result |
+|---|---|
+| Tests 39–44 | 6 passed (edges and ladders; the extension rule on synthetic scores incl. ties, ladder end, later settings starting from accepted values; step bound 60 per the real §19 settings, longest path = 180 distinct names, none a §19 name; start runs = §19 names; JSON round trip of ladders and names; no test-file access) ✓ |
+| Test literal vs frozen file | `S19` in the tests equals `results/configs_frozen_teacher.json` settings ✓; all 30 start runs (seeds 0–2 at the §19 settings) exist in `results/` ✓ |
+| Full local suite | 2026-10-24 13:51–13:52 IST: **82 passed, 4 skipped** (all "no GPU") ✓ |
+| CPU rehearsal (`scratchpad/rehearse_extend.py`, 1-epoch §19 rehearsal folder as start; `results/` untouched) | first attempt stopped by Claude Code for low memory after 96 runs; resumed on Yash's "continue"; "done: 160 new runs in 21.5 min"; settings frozen with SHA-256 ✓ |
+| Rehearsal counts | 256 new runs = 156 ladder-step runs (52 steps × 3, all distinct, ≤ bound) + 100 confirmation runs, nothing else; restart: 0 new runs; report printed the §19.5 decision ✓ |
+| **Fault found and fixed in the rehearsal** | the first rehearsal check used `max_trial_names`, which varied each setting only from the start point; after an accepted step, later steps start from the accepted value, so their names were outside that set (87 of 156 inside). The run itself was correct (the independent check below agreed); the bound function was wrong. Replaced by `max_steps` (count bound) and `trial_names` (replays the frozen steps and asserts they lead to the frozen setting); test 41 rewritten to cover a path with accepted steps. No run was affected ✓ |
+| Independent re-derivation (`scratchpad/check_extend_independent.py`, no `rulkd` import, ladders typed from §20.3) | 0 setting mismatches; 52 steps identical to the frozen list; 100 confirmation runs, 0 missing, 0 unplanned; 0 unexplained seed 1–2 runs; §19.5 numbers equal the report ✓ |
+| Notebook `code/kaggle/rulkd-extend-1` | 18 embedded files identical to local code; run cell `python -m rulkd.teacher_extend --out results --max-hours 11`; `RUN_TEST = False`; private, GPU, no internet, `behrad3d/nasa-cmaps`, kernel source `ashdev07/rulkd-teacher-1` (restores the §19 frozen file and runs) ✓ |
+| Push | 2026-10-24 13:53 IST, "Kernel version 1 successfully pushed" ✓ |
+
+Rehearsal verdicts come from 1-epoch runs and carry no information about §20's outcome.
+
+### 8.17 Kaggle run `ashdev07/rulkd-extend-1` v1 (Amendment D, 203 GPU runs) — download and checks (2026-10-24, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel status | COMPLETE (checked 16:49 IST); log ends "done: 203 new runs in 170.1 min"; no traceback, no time-guard stop ✓ |
+| Unit tests on Kaggle (Tesla T4, torch 2.11.0+cu128) | "86 passed in 69.51s" ✓ |
+| Sources the run used vs local code | identical: 14 modules and `tests/test_protocol.py`; line endings only: `grid.py`, `report.py`; builder placeholder: `__init__.py` ✓ |
+| Frozen settings | `configs_frozen_extend.json` matches its `.sha256`; start equals the §19 frozen settings; max_epochs 200, patience 20, seeds 6–10 ✓ |
+| Run files (`scratchpad/verify_extend_download.py`) | 203 new `.json` + 203 `.pt`, none unpaired; new on disk = ladder-step runs (123, replayed by `trial_names`, ≤ bound 180) + confirmation (80), nothing else; every name equals the hash of its stored config; device `cuda`, budget 200/20 for all 203 ✓ |
+| Parameter counts | T 103,489, A 18,625, B 5,217, C 2,993, D 985 ✓ |
+| Download files shared with `results/` | all byte-identical ✓ |
+| Import into `results/` | no collisions; 408 files copied (4,707 → 5,116 with the log), all byte-identical; log kept as `results/extend_kaggle_log.json` ✓ |
+| Report | `python -m rulkd.teacher_extend_report --out ../results`, exit 0; log `results/teacher_extend_report_log.txt` ✓ |
+| Independent re-derivation (`scratchpad/check_extend_independent.py`, budget 200/20) | 0 setting mismatches; 41 steps identical to the frozen list; 80 confirmation runs, 0 missing, 0 unplanned; §19.5 numbers equal the report ✓ |
+### 8.18 §21 harness — checks before the §21 GPU run (2026-10-24, local CPU)
+
+| Check | Result |
+|---|---|
+| Code changes | `data.add_age` + `prepare(age=)`; `model.build(n_inputs=)` (time-attention Transformers only, else assertion); `train`: optional key `age` (None or True; `alone` time-attention Transformers only), `n_inputs_of`, `add_noise` (no noise on the cycle-number column); new `rulkd/age_control.py` (driver + §21.4 report); builder: `age_control` module, no `--seeds` ✓ |
+| Before/after equivalence, `age` unset (`scratchpad/equiv_s21.py`; code copied to `scratchpad/code_before_s21` before any edit) | FD001 `D` seed 6, 3 epochs, noise 0.2 and FD002 `C` seed 7, 2 epochs, no noise: names, per-epoch history, val RMSE, parameter counts and every weight byte identical between the two code versions; imports confirmed from each folder ✓ |
+| `S20` literal in the tests | equals `results/configs_frozen_extend.json` settings ✓ |
+| Unit tests 45–52 | age channel values, padding with cycle 1, training-only statistics, sensors and labels unchanged (both subsets); params + d for every size, other families refused; no noise on the cycle number and the no-age noise equal to the §19.3 expression; names unchanged without `age`, guards; 2-epoch age run deterministic and reloads to its stored val RMSE; plan 40 + 40 names, without-age = §20 student confirmation; decision rule on synthetic data (E1, floor, sd margin, 3 wins, harmful); no test-file access ✓ |
+| Full suite (CPU) | "95 passed, 4 skipped in 89.74s"; the 4 skipped are the GPU-only tests ✓ |
+| CPU rehearsal (`scratchpad/rehearse_age.py`, copy of the 1-epoch §20 rehearsal folder; `results/` untouched) | "done: 40 new runs in 5.8 min"; new runs = the 40 planned age runs; restart "done: 0 new runs"; report written ✓ |
+| Independent re-derivation (`scratchpad/check_age_independent.py`, no `rulkd` import) on the rehearsal | 40 planned, 0 missing, 0 unplanned; params = without-age + d; every Δ, margin, win count, flag, `S*` and outcome equal the report ✓ |
+| Notebook `code/kaggle/rulkd-age-1` | 19 embedded files identical to local code; run cell `python -m rulkd.age_control --out results --max-hours 11`; `RUN_TEST = False`; private, GPU, no internet, `behrad3d/nasa-cmaps`, kernel source `ashdev07/rulkd-extend-1` (its output holds the §19 and §20 results and both frozen files) ✓ |
+
+Rehearsal numbers come from 1-epoch runs and carry no information about §21's outcome.
+### 8.19 Kaggle run `ashdev07/rulkd-age-1` v1 (Amendment E, 40 GPU runs) — download and checks (2026-10-24, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel status | COMPLETE (checked 19:33 IST); log: "restored 790 result files", "done: 40 new runs in 31.3 min"; no traceback, no time-guard stop ✓ |
+| Unit tests on Kaggle (Tesla T4, torch 2.11.0+cu128) | "99 passed in 72.17s" (includes the 4 GPU-only tests) ✓ |
+| Download | full download failed repeatedly (SSL EOF from `www.kaggleusercontent.com`); downloaded with `--file-pattern` the 40 runs (json + pt), `rulkd/`, `tests/test_protocol.py`, the frozen files and the log (plus one restored file, `FD001_A_alone_s0_0b8ca852.json`, byte-identical to `results/`). The other restored files were not re-downloaded; they came from `rulkd-extend-1`, already checked in §8.17 ✓ |
+| Sources the run used vs local code | 16 modules and `tests/test_protocol.py` identical; line endings only: `grid.py`, `report.py`; builder placeholder: `__init__.py` ✓ |
+| Frozen files | `configs_frozen_extend.json`, `configs_frozen_teacher.json` and both `.sha256` byte-identical to `results/` ✓ |
+| Run files (`scratchpad/verify_age_download.py`) | the 40 planned age runs present with `.pt`; none existed in `results/` before; every name equals the hash of its stored config; `age` true, device `cuda`, budget 200/20 for all; 0 hit the cap; params `D` 993, `A` 18,657, `B` 5,233, `C` 3,009 (= §21.2) ✓ |
+| Import into `results/` | no collisions; 80 files copied (5,120 → 5,201 with the log), byte-identical; log kept as `results/age_kaggle_log.json` ✓ |
+| Report | `python -m rulkd.age_control --out ../results --max-hours 0.001` ("done: 0 new runs"), exit 0; `age_control_runs.csv`, `age_control_table.csv`, `age_control_report.txt`; log `results/age_control_report_log.txt` ✓ |
+| Independent re-derivation (`scratchpad/check_age_independent.py`, budget 200/20) | 40 planned, 0 missing, 0 unplanned; params = without-age + d; every mean, Δ, margin, win count, flag, `S*` and outcome equal the report ✓ |
+### 8.20 §22 harness — checks before the §22 GPU run (2026-10-24, local CPU)
+
+| Check | Result |
+|---|---|
+| Code changes | new `rulkd/teacher_age.py` (driver; asserts every §20 confirmation run and the 40 §21 age-arm runs exist; 10 `T` runs; report through `teacher_report.decide` unchanged, `T`'s gain for information); builder: `teacher_age` module, no `--seeds`. No change to `data.py`, `model.py`, `train.py`, `age_control.py`, `teacher_report.py` ✓ |
+| Unit tests 53–56 | plan 10 names, all `T`, seeds 6–10, = §20 `T` setting + `age`, disjoint from every §20 and §21 name; the report reads exactly the §21 age-arm students and the new `T` runs (fake result files); §19.5 rule on synthetic age-arm data: `S*` chosen among age-given students, 0.3 floor, sd(`S*`) margin, 3 wins, ties toward `D`; `T` gain; no test-file access. `T` with age = 103,553 weights is test 46 ✓ |
+| Full suite (CPU) | "99 passed, 4 skipped in 117.55s"; the 4 skipped are the GPU-only tests. The first full run failed test 54 only (`json` not imported in the test file); fixed in the test file, no code change ✓ |
+| CPU rehearsal (`scratchpad/rehearse_tage.py`, copy of the 1-epoch §21 rehearsal folder; `results/` untouched) | "done: 10 new runs in 9.6 min"; new runs = the 10 planned `T` age runs; restart "done: 0 new runs"; report written ✓ |
+| Independent re-derivation (`scratchpad/check_tage_independent.py`, no `rulkd` import) on the rehearsal | 10 planned, 0 missing, 0 unplanned; `T` params 103,553; `T` and `S*` means, lead, margin, wins, verdict, leads over every student and `T`'s gain equal the report ✓ |
+| Notebook `code/kaggle/rulkd-tage-1` | 20 embedded files identical to local code (empty `__init__.py` written as `# empty module`); run cell `python -m rulkd.teacher_age --out results --max-hours 11`; `RUN_TEST = False`; private, GPU, no internet, `behrad3d/nasa-cmaps`, kernel source `ashdev07/rulkd-age-1` (its log: "restored 790 result files", plus its 80 new runs and both frozen files) ✓ |
+
+Rehearsal numbers come from 1-epoch runs and carry no information about §22's outcome.
+### 8.21 Kaggle run `ashdev07/rulkd-tage-1` v1 (Amendment F, 10 GPU runs) — download and checks (2026-10-24, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel log | "restored 873 result files from earlier versions"; Tesla T4; "103 passed in 74.23s"; "done: 10 new runs in 10.8 min"; report printed ✓ |
+| Download | full output, `downloads/rulkd-tage-1-v1`, 939 files, CLI exit 0 on the first try ✓ |
+| Sources (`scratchpad/verify_tage_download.py`) | 20 files: identical, except `grid.py` and `report.py` (line endings only) and `rulkd/__init__.py` (local file empty; the notebook writes `# empty module`, as the builder does) ✓ |
+| Frozen files | `configs_frozen_extend.json`, `configs_frozen_teacher.json` and both `.sha256` byte-identical to local ✓ |
+| The 10 planned runs | all present, none already local; names re-derived from cfg, device cuda, budget 200/20, `age` true, `.pt` present, none at the cap, `T` params 103,553 ✓ |
+| Earlier runs read by the report (50 §20 + 40 §21) | 90, all byte-identical to the local copies ✓ |
+| Independent re-derivation (`scratchpad/check_tage_independent.py`, no `rulkd` import) | `S*`, means, leads, margins, wins, outcomes, leads over every student and `T`'s gain equal the Kaggle report ✓ |
+| Import | 23 new files copied to `results/` (20 run files, 3 report files) + log as `tage_kaggle_log.json`; 870 overlapping files identical; 3 differ only in line endings (`age_control_*`, local copies written on Windows; numbers identical), local kept; local re-run of the report equals the Kaggle report (modulo CRLF) and both CSVs equal ✓ |
+### 8.22 §23 harness — checks before the §23 GPU run (2026-10-25, local CPU)
+
+| Check | Result |
+|---|---|
+| Code changes | `data.EXPECTED` gains FD003 (24,720 / 100; 16,596 / 100; 1 regime), nothing else in `data.py`; `teacher_search.confirm_cfgs`/`plan_names` and `teacher_extend.trial_names`/`confirm_cfgs` take an optional subset list (default = the current one); new `rulkd/fd003.py` (search → extension → age arm, own frozen files with SHA-256, report through the unchanged `teacher_report.decide`, `age_control.decide`, `teacher_age.teacher_gain`); builder: `teacher_age` and `fd003` modules. No change to `model.py`, `train.py`, `grid.py`, `age_control.py`, `teacher_age.py`, `teacher_report.py`, `teacher_extend_report.py` (compared with the snapshot taken before §23) ✓ |
+| FD001/FD002 unchanged (`scratchpad/equiv_s23.py`, before/after pickles) | §19 plan and confirmation configs, §20 trials, confirmation configs, extension runs and table, §21 and §22 run tables, expected names and the §20–§22 decisions: identical under the old and the new code ✓ |
+| Unit tests 57–62 | FD003 loads with the asserted counts and seed-0 windows (18,471 / 4,349); default-argument plans unchanged; plan 95 search names, 25 age names, 145 in total when no setting changes, all FD003 and disjoint from FD001/FD002; frozen round trip and tamper refusal; §23.4 decisions on synthetic data; no test-file access ✓ |
+| Full suite (CPU) | "105 passed, 4 skipped in 79.80s"; the 4 skipped are the GPU-only tests ✓ |
+| CPU rehearsal (`scratchpad/rehearse_fd003.py`, 1 epoch, patience 1, empty folder; `results/` untouched) | first attempt stopped by Claude Code for low memory after 127 runs (search frozen, extension under way), as the §19 and §20 rehearsals were (§8.14, §8.16); resumed by run name on Yash's "continue" in two foreground chunks of at most 9.5 minutes (the first ended by the chunk timeout; the resume re-ran nothing finished: the `.json` is written last, through a temporary file and `os.replace`, and every one of the 127 had its `.pt`, none a `.tmp`); runs on disk 245 = planned 245; restart "done: 0 new runs"; report written ✓ |
+| Independent re-derivation (`scratchpad/check_fd003_independent.py`, no `rulkd` import) on the rehearsal | search choice = frozen step 1; extension = frozen step 2 and all 25 ladder steps equal; 245 planned, 0 missing, 0 unplanned, no budget or cfg problems; the three §19.5 rows (seeds 1–5 step 1; G; H) equal the report. The first pass counted 244 / 1 missing / 2 unplanned: a fault in the checker, which built `A`'s step-2 weight-decay candidates from its final setting (noise 0.2) instead of the step-1 choice (noise None); corrected in the checker, no code change ✓ |
+| Time guard (`scratchpad/guard_fd003.py`, 1 epoch, fresh folder, 0.006 h) | stops before a new run; no frozen file, no report, no `.tmp`; the restart skips the finished run and adds the next ✓ |
+| Notebook `code/kaggle/rulkd-fd003-1` | 21 embedded files identical to local code (empty `__init__.py` written as `# empty module`); run cell `python -m rulkd.fd003 --out results --max-hours 11`; `RUN_TEST = False`; private, GPU, no internet, `behrad3d/nasa-cmaps`, no kernel source (the chain starts from an empty folder, as rehearsed) ✓ |
+
+Rehearsal numbers come from 1-epoch runs and carry no information about §23's outcome (they exercised both G2 and H1 paths). Known and accepted: `fd003._freeze` writes the frozen file and then its `.sha256` without a temporary file, as the §19 writer does; a kill between the two makes the next start fail at the hash assertion, never use an unchecked setting.
+### 8.23 Kaggle run `ashdev07/rulkd-fd003-1` v1 (Amendment G, 233 GPU runs) — download and checks (2026-10-25, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel log | "restored 0 result files from earlier versions"; Tesla T4; "109 passed in 74.85s"; both frozen files written; "done: 233 new runs in 139.9 min"; no traceback; report printed ✓ |
+| Download | full output, `downloads/rulkd-fd003-1-v1`, 519 files, CLI exit 0 (moved to the background by the 10-minute tool limit; finished on its own) ✓ |
+| Sources (`scratchpad/verify_fd003_download.py`) | 21 files: identical, except `grid.py` and `report.py` (line endings only) and `rulkd/__init__.py` (the notebook writes `# empty module`) ✓ |
+| Frozen files | both load through `fd003.load_search`/`load_extend` (SHA-256, models, subsets, seeds, ladders, start = search settings asserted); budget 200 / 20 in both ✓ |
+| The runs | planned 233 = on disk 233; none already in `results/` (no local FD003 run existed); names re-derived from cfg; all cuda, budget 200 / 20, subset FD003, `.pt` present; params `T` 103,489 / 103,553 with age, `D` 985 / 993, `A` 18,625 / 18,657, `B` 5,217 / 5,233, `C` 2,993 / 3,009; 2 at the cap (seed-0 search trials at lr 1e-4, not chosen) ✓ |
+| Independent re-derivation (`scratchpad/check_fd003_independent.py`, no `rulkd` import, budget 200 20) | search choice = frozen step 1; extension = frozen step 2 and all 21 ladder steps equal; 233 planned, 0 missing, 0 unplanned, no problems; the three §19.5 rows equal the report (G2, H1); §21.4 quantities and `T`'s gain as reported; constant-predictor check passes on seeds 6–10 ✓ |
+| Import | 474 files copied to `results/` (466 run files, 4 frozen-file files, 4 report files), no name clash; log as `results/fd003_kaggle_log.json`; local re-run of `fd003.report` on `results/` equals Kaggle's four report files (modulo CRLF) ✓ |
+### 8.24 §24 harness — checks before the §24 GPU run (2026-10-25, local CPU)
+
+| Check | Result |
+|---|---|
+| Code changes | new `rulkd/fd003_lr.py` (scope read from the §23 frozen file, the §24.2 ladder rule, own frozen file with SHA-256, report through the unchanged `teacher_report.decide`); builder: `fd003_lr` module, no `--seeds`. Every other shipped module identical to the code that ran §23 (`downloads/rulkd-fd003-1-v1/rulkd`, line endings aside) ✓ |
+| Unit tests 63–68 | scope (lr 5e-3 only, never `T`, none when no student is at the top); the ladder rule on synthetic scores (accept while falling, stop at the first rise, to the end of the continuation, a 6-decimal tie refused, an infinite score refused); plan at most 40 names, all FD003 age runs of in-scope students, disjoint from every §23 name, replay must lead to the frozen setting; frozen round trip, tamper, wrong start and wrong ladder refused; report from fake result files uses the new setting only for the changed student, outcome I2 at a 0.25 lead and I1 with `S*` = `A` when the changed student got worse; no test-file access ✓ |
+| Faults found by the tests before any run | (1) in the code: `load_lr` compared the order of the frozen file's keys with the scope order, but `_freeze` sorts keys (`B` before `D`), so the real run would have stopped right after freezing; now compared as sets, and the report lists students in model order; (2) in the tests: a stand-in §23 file whose start did not lead to its settings, and a 0.3 lead against the 0.3 floor (established, as in §8.20); both test fixtures corrected ✓ |
+| Full suite (CPU) | "111 passed, 4 skipped in 193.79s"; the 4 skipped are the GPU-only tests ✓ |
+| CPU rehearsal (`scratchpad/rehearse_fd003_lr.py`, 1 epoch, on a copy of the 1-epoch §23 rehearsal; `results/` untouched) | scope there `D`, `A`, `C` (a different set from the real one); `C` moved to 1e-2, the rest refused at the first step; "done: 26 new runs in 4.1 min"; new runs 26 = planned 26, none overlapping §23; restart "done: 0 new runs"; report written ✓ |
+| Independent re-derivation (`scratchpad/check_fd003_lr_independent.py`, no `rulkd` import) on the rehearsal | scope, start, every ladder step, chosen settings equal the frozen file; 26 new, 0 missing, 0 unplanned; decision values and outcome equal the report ✓ |
+| Dry check on the real §23 results | scope `D`, `B` (as §24.2 states); 25 §23 age runs present; no §24 frozen file yet; local §23 frozen files byte-identical to the §23 download ✓ |
+| Notebook `code/kaggle/rulkd-fd003lr-1` | 22 embedded files identical to local code (empty `__init__.py` written as `# empty module`); run cell `python -m rulkd.fd003_lr --out results --max-hours 11`; `RUN_TEST = False`; private, GPU, no internet, `behrad3d/nasa-cmaps`, kernel source `ashdev07/rulkd-fd003-1` ✓ |
+
+Rehearsal numbers come from 1-epoch runs and carry no information about §24's outcome.
+### 8.25 Kaggle run `ashdev07/rulkd-fd003lr-1` v1 (Amendment H, 31 GPU runs) — download and checks (2026-10-25, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel log | "restored 474 result files from earlier versions"; Tesla T4; "115 passed in 86.02s"; scope `D`, `B`; frozen file written; "done: 31 new runs in 13.3 min"; no traceback ✓ |
+| Download | first attempt (full output, background) stopped by Claude Code for low memory after 21 files (none of them a results file); not restarted until Yash's "continue". Partial folder deleted; then, in the foreground, every file except `.pt` (`--file-pattern '^(?!.*\.pt$).*'`, 324 files) and the `.pt` of exactly the 31 planned runs (pattern built from the downloaded frozen file); the other `.pt` are §23 checkpoints already in `results/` ✓ |
+| Sources (`scratchpad/verify_fd003_lr_download.py`) | 22 files: identical, except `grid.py` and `report.py` (line endings only) and `rulkd/__init__.py` (the notebook writes `# empty module`) ✓ |
+| Frozen file and runs | `configs_frozen_fd003_lr.json` loads through `fd003_lr.load_lr` (hash, start = §23 settings of the scope, ladder, budget 200 / 20); planned 31 = new on Kaggle 31; names re-derived from cfg; all cuda, FD003, cycle number, models `D`/`B` only, `.pt` present; 0 at the cap; 0 diverged ✓ |
+| Restored §23 files | 241 also in `results/`: run JSONs and frozen files byte-identical; the 4 §23 report files equal modulo CRLF (local copies rebuilt on Windows, §8.23) ✓ |
+| Independent re-derivation (`scratchpad/check_fd003_lr_independent.py`, no `rulkd` import, §23 runs from `results/`) | scope `D`, `B`; start = §23 settings; all 5 ladder steps and both chosen settings equal the frozen file; 31 new, 0 missing, 0 unplanned, 0 budget problems; decision (`S*` `D`, lead 0.536, margin 0.787, wins 4, I2) equals the report ✓ |
+| Import | 67 files copied to `results/` (31 run JSONs, 31 `.pt`, frozen file and hash, 3 report files), none overwritten; log as `results/fd003_lr_kaggle_log.json`; local re-run of `fd003_lr.report` equals Kaggle's three report files ✓ |
+### 8.26 §25 harness — checks before the §25 GPU runs (2026-10-25, local CPU)
+
+| Check | Result |
+|---|---|
+| Code changes | new `rulkd/fewer.py` (selection §25.3 → frozen file per subset with SHA-256 → seeds 6–10; reused-run assertion; §25.5 rules; padding re-score) and `rulkd/fewer_test.py` (the single §25.6 test read: refuses to run without `--confirm-validation-recorded` and if `fewer_test_runs.csv` exists); builder: `fewer` module, `--datasets` in the run arguments. No change to any earlier module |
+| Reused runs (local `results/`) | `T` and the four students at their step-2 settings, seeds 0 and 6–10, FD001–FD003: 90 of 90 present ✓ |
+| Unit tests 69–77 | constants; fraction engine counts 8/20/40 and 21/52/104, validation windows identical at every fraction; end cycles align with the labels window by window; search trials (14 + full-data setting = 15 names), α/β trials; teacher names equal the reused §20/§23 run names (T_full, S_full) and the T_f run of the same seed; plan 435 confirmation runs and 948 names per subset (§25.4), disjoint from the reused runs and from §23, every teacher planned or reused and of the same seed, T_f before its students; frozen round trip, tamper, wrong full-data settings, a setting not chosen by the search, wrong seeds all refused; every §25.5 rule on synthetic data (helps / hurts / no difference, 0.3 floor and sd margin, 3 of 5 seeds, Q2 / Q3 both directions, recovered share, summary statement needs 12 cells, ≥ 7 helps and 0 hurts, only `T_full` arms); no test file in `fewer.py`; the test read refuses a second read and needs its flag ✓ |
+| Full suite (CPU) | "120 passed, 4 skipped in 70.88s"; the 4 skipped are the GPU-only tests ✓ |
+| CPU rehearsal (`scratchpad/rehearse_fewer.py`; 1 epoch; reduced plan: fractions 0.1 / 0.25, students `D` / `B`, all three teachers and seven arms; FD001 and FD003, one call per subset, then a combined report; base = the 1-epoch §20 and §23 rehearsals; `results/` untouched) | FD001 "done: 336 new runs in 6.5 min", frozen; FD003 (resumed by name after a 9.5-minute chunk ended) frozen, 237 more runs; new runs 672 = planned 672; restart "done: 0 new runs"; per-subset and combined reports written; the padding re-score reproduced every stored validation RMSE within 1e-3 (asserted) ✓ |
+| Independent re-derivation (`scratchpad/check_fewer_independent.py`, no `rulkd` import) on the rehearsal | every search step, full-data comparison and α/β choice equals the frozen files; all 672 new runs used by the re-derivation, 0 unused; 48 effect rows and 32 control rows equal the report (0 mismatches). First pass stopped on a fault in the checker (its run key lacked `age`, so the §23 age runs in the base collided); corrected ✓ |
+| Restore simulation | the `results/` of the attached outputs (`rulkd-tage-1`, `rulkd-fd003-1`, both downloaded and verified in §8.21 / §8.23) contain the three frozen files with hashes and all 180 reused files (`.json` + `.pt`); `full_settings` from them equals the local one ✓ |
+| Notebooks `code/kaggle/rulkd-fewer-fd001`, `-fd002`, `-fd003` | 24 embedded files identical to local code in each; run cell `python -m rulkd.fewer --out results --datasets FD00x --max-hours 11`; `RUN_TEST = False`; private, GPU, no internet, `behrad3d/nasa-cmaps`, kernel sources `rulkd-tage-1` and `rulkd-fd003-1` ✓ |
+
+Rehearsal numbers come from 1-epoch runs and carry no information about §25's outcome.
+### 8.27 Kaggle runs `ashdev07/rulkd-fewer-fd001` / `-fd002` / `-fd003` v1 (Amendment I, 2,844 GPU runs) — downloads and checks (2026-10-26, validation only)
+
+| Check | Result |
+|---|---|
+| Kernel logs | each: "restored 1370 result files from earlier versions"; Tesla T4; "124 passed"; frozen file written; "done: 948 new runs in 297.2 / 572.1 / 243.8 min"; report printed; no traceback. Concurrency: Kaggle refused a third GPU session ("Maximum batch GPU session count of 2 reached"); FD003 was pushed when FD001 finished ✓ |
+| Downloads | foreground, per kernel: code, frozen files, reports and log (`--file-pattern`, `--page-size 200`), then the 948 planned run JSONs in chunks and the 435 confirmation `.pt` (patterns built from the downloaded frozen file). One FD002 chunk ended at the tool time limit; the file written last was deleted and re-downloaded. All 948 + 435 per subset present ✓ |
+| Sources (`scratchpad/verify_fewer_download.py`) | 24 files: identical, except `grid.py` and `report.py` (line endings only) and `rulkd/__init__.py` (`# empty module`) ✓ |
+| Frozen files and runs | `configs_frozen_fewer_FD00x.json` load through `fewer.load_frozen` (hash, constants, every setting = its search record), full-data settings equal local; planned 948 = new 948 per subset; names re-derived from cfg; all cuda, budget 200 / 20, right subset and fraction, no cycle number, none diverged; restored files present locally byte-identical (100 / 8 / 8) ✓ |
+| Import (`scratchpad/import_fewer.py`) | 1,391 files per subset copied into `results/`, none overwritten; logs as `results/fewer_FD00x_kaggle_log.json`; local rebuild of each per-subset report: report text, summary, controls, selection equal Kaggle's; runs and effects CSVs differ only in the padding re-score columns, by at most 3.8e-6 RMSE (CPU vs GPU float arithmetic); every stored value, primary Δ and verdict identical ✓ |
+| Combined report | `fewer_*_FD001-FD002-FD003` built locally with `report(..., padding="reuse")` (re-scores taken from the checked per-subset tables; added after the runs, report only, because re-scoring 1,380 checkpoints on CPU exceeds the 10-minute tool limit); every one of its 216 effect, 144 control and 1,380 run rows equals the per-subset rows (re-score columns within 3.6e-15) ✓ |
+| Independent re-derivation (`scratchpad/check_fewer_independent.py`, no `rulkd` import; new runs taken from the download folders by cfg: fraction set and budget 200 / 20) | every search step, full-data comparison, α* and β* equals the frozen files; 2,844 new runs, all used by the re-derivation, 0 unused; 216 effect and 144 control rows equal the report (0 mismatches); helps / hurts counts as in F-027. Two checker faults fixed on the way: Windows globs ignore case (`fd003_kaggle_log.json` matched `FD00*.json`), and the new download-folder mode ✓ |
+### 8.28 §25.6 test read (2026-10-26, once)
+
+| Check | Result |
+|---|---|
+| Order | F-027 (validation result) appended to the decision log before the read; `fewer_test_runs.csv` absent before, present after (the code refuses a second read) ✓ |
+| Read | `python -m rulkd.fewer_test --out ../results --confirm-validation-recorded`, exit 0, 104 s; stdout saved as `results/fewer_test_stdout.txt`; 1,380 runs scored, 0 NaN. A first call with `-P` failed at module lookup before any import (no output files) ✓ |
+| Independent recomputation | the 216 Q1 test verdicts and Δ recomputed from `fewer_test_runs.csv` without `rulkd`: 0 mismatches ✓ |

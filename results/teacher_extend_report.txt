@@ -1,0 +1,87 @@
+Section 20 (validation only)
+
+Settings: start (section 19) and chosen
+dataset model                                                   start                                                  chosen at_ladder_end  sel_start  sel_chosen
+  FD001     T  {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}  {"dropout": 0.1, "lr": 0.003, "noise": 0.5, "wd": 1.0}                   13.471      12.367
+  FD001     D {"dropout": 0.5, "lr": 0.0003, "noise": 0.1, "wd": 0.1} {"dropout": 0.5, "lr": 0.0003, "noise": 0.1, "wd": 0.1}                   13.949      13.949
+  FD001     A  {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 1.0}  {"dropout": 0.0, "lr": 0.001, "noise": 0.3, "wd": 1.0}       dropout     12.840      12.161
+  FD001     B {"dropout": 0.3, "lr": 0.0001, "noise": 0.1, "wd": 1.0} {"dropout": 0.3, "lr": 0.0001, "noise": 0.1, "wd": 3.0}                   14.674      14.363
+  FD001     C {"dropout": 0.1, "lr": 0.001, "noise": 0.05, "wd": 1.0} {"dropout": 0.1, "lr": 0.002, "noise": 0.05, "wd": 1.0}                   12.982      12.726
+  FD002     T  {"dropout": 0.3, "lr": 0.001, "noise": 0.2, "wd": 1.0}  {"dropout": 0.3, "lr": 0.002, "noise": 0.3, "wd": 1.0}                   15.407      15.380
+  FD002     D {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 0.01} {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 0.01}                   15.027      15.027
+  FD002     A {"dropout": 0.1, "lr": 0.0003, "noise": 0.2, "wd": 1.0} {"dropout": 0.1, "lr": 0.0003, "noise": 0.2, "wd": 1.0}                   15.225      15.225
+  FD002     B  {"dropout": 0.1, "lr": 0.001, "noise": 0.2, "wd": 0.1}  {"dropout": 0.0, "lr": 0.005, "noise": 0.5, "wd": 0.1}    lr,dropout     15.714      15.053
+  FD002     C {"dropout": 0.3, "lr": 0.001, "noise": null, "wd": 0.1} {"dropout": 0.3, "lr": 0.001, "noise": null, "wd": 0.1}                   15.522      15.522
+
+Seeds [6, 7, 8, 9, 10]
+dataset model  changed at_ladder_end  sel_start  sel_chosen    val  val_sd  train  val_s19  val_s19_sd  gain_vs_s19         best_epochs  hit_cap
+  FD001     T     True                   13.471      12.367 13.405   0.458 13.111   13.645       0.320       -0.240       7 25 13 11 94        0
+  FD001     D    False                   13.949      13.949 14.018   0.786 12.647   14.018       0.786        0.000 137 166 117 133 158        0
+  FD001     A     True       dropout     12.840      12.161 13.486   0.622 12.752   13.627       0.683       -0.142      12 13 14 39 21        0
+  FD001     B     True                   14.674      14.363 15.939   2.156 15.439   14.429       0.973        1.510    103 84 89 20 100        0
+  FD001     C     True                   12.982      12.726 14.061   0.575 13.017   13.648       0.429        0.412      13 26 60 61 29        0
+  FD002     T     True                   15.407      15.380 16.343   0.646 15.702   16.647       0.713       -0.304      36 14 10 25 11        0
+  FD002     D    False                   15.027      15.027 16.119   0.593 14.411   16.119       0.593        0.000      35 79 39 36 22        0
+  FD002     A    False                   15.225      15.225 16.481   0.634 14.761   16.481       0.634        0.000      34 43 25 31 37        0
+  FD002     B     True    lr,dropout     15.714      15.053 15.922   0.381 14.835   16.524       0.536       -0.601       25 13 8 18 45        0
+  FD002     C    False                   15.522      15.522 16.720   0.785 14.625   16.720       0.785        0.000       53 13 23 40 9        0
+
+Decision (section 19.5 rule on seeds [6, 7, 8, 9, 10])
+dataset  teacher_mean  teacher_sd best_student  best_student_mean  best_student_sd  margin  teacher_lead  teacher_wins                 verdict
+  FD001        13.405       0.458            A             13.486            0.622   0.622         0.081             3 teacher not established
+  FD002        16.343       0.646            B             15.922            0.381   0.381        -0.420             1 teacher not established
+
+Teacher lead over each student
+dataset student  student_mean  student_sd  teacher_lead  teacher_wins  nothing_to_distil
+  FD001       D        14.018       0.786         0.613             4               True
+  FD001       A        13.486       0.622         0.081             3               True
+  FD001       B        15.939       2.156         2.535             5              False
+  FD001       C        14.061       0.575         0.656             5              False
+  FD002       D        16.119       0.593        -0.224             2               True
+  FD002       A        16.481       0.634         0.139             4               True
+  FD002       B        15.922       0.381        -0.420             1               True
+  FD002       C        16.720       0.785         0.378             5               True
+
+Ladder steps (seeds 0-2 means)
+ accepted  best_before dataset model  score setting  value
+     True       13.471   FD001     T 13.081   noise  0.300
+     True       13.081   FD001     T 12.726   noise  0.500
+    False       12.726   FD001     T 13.438   noise  0.800
+    False       12.726   FD001     T 13.543      wd  3.000
+     True       12.726   FD001     T 12.478      lr  0.002
+     True       12.478   FD001     T 12.367      lr  0.003
+    False       12.367   FD001     T 13.064      lr  0.005
+    False       12.367   FD001     T 12.424 dropout  0.000
+    False       13.949   FD001     D 14.728 dropout  0.700
+     True       12.840   FD001     A 12.827   noise  0.300
+    False       12.827   FD001     A 13.280   noise  0.500
+    False       12.827   FD001     A 13.735      wd  3.000
+    False       12.827   FD001     A 13.165      lr  0.002
+     True       12.827   FD001     A 12.161 dropout  0.000
+     True       14.674   FD001     B 14.363      wd  3.000
+    False       14.363   FD001     B 22.688      wd 10.000
+    False       14.363   FD001     B 15.206      lr  0.000
+    False       12.982   FD001     C 16.740      wd  3.000
+     True       12.982   FD001     C 12.726      lr  0.002
+    False       12.726   FD001     C 12.773      lr  0.003
+    False       12.726   FD001     C 13.683 dropout  0.000
+     True       15.407   FD002     T 15.403   noise  0.300
+    False       15.403   FD002     T 15.891   noise  0.500
+    False       15.403   FD002     T 16.248      wd  3.000
+     True       15.403   FD002     T 15.380      lr  0.002
+    False       15.380   FD002     T 15.717      lr  0.003
+    False       15.027   FD002     D 15.083   noise  0.300
+    False       15.027   FD002     D 15.033      wd  0.001
+    False       15.027   FD002     D 15.039      lr  0.002
+    False       15.027   FD002     D 15.046 dropout  0.000
+    False       15.225   FD002     A 15.318   noise  0.300
+    False       15.225   FD002     A 15.456      wd  3.000
+    False       15.225   FD002     A 15.248 dropout  0.000
+     True       15.714   FD002     B 15.585   noise  0.300
+     True       15.585   FD002     B 15.487   noise  0.500
+    False       15.487   FD002     B 15.891   noise  0.800
+     True       15.487   FD002     B 15.364      lr  0.002
+     True       15.364   FD002     B 15.246      lr  0.003
+     True       15.246   FD002     B 15.156      lr  0.005
+     True       15.156   FD002     B 15.053 dropout  0.000
+    False       15.522   FD002     C 15.587      lr  0.002

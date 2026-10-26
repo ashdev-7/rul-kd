@@ -1,0 +1,92 @@
+{
+ "ladder": [
+  0.01,
+  0.02,
+  0.03,
+  0.05
+ ],
+ "max_epochs": 200,
+ "patience": 20,
+ "seeds": [
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "select_seeds": [
+  0,
+  1,
+  2
+ ],
+ "settings": {
+  "B": {
+   "dropout": 0.5,
+   "lr": 0.01,
+   "noise": 0.1,
+   "wd": 0.1
+  },
+  "D": {
+   "dropout": 0.1,
+   "lr": 0.02,
+   "noise": 0.2,
+   "wd": 0.1
+  }
+ },
+ "start": {
+  "B": {
+   "dropout": 0.5,
+   "lr": 0.005,
+   "noise": 0.1,
+   "wd": 0.1
+  },
+  "D": {
+   "dropout": 0.1,
+   "lr": 0.005,
+   "noise": 0.2,
+   "wd": 0.1
+  }
+ },
+ "trials": [
+  {
+   "accepted": true,
+   "best_before": 10.928231923146116,
+   "model": "D",
+   "score": 10.911527446304548,
+   "setting": "lr",
+   "value": 0.01
+  },
+  {
+   "accepted": true,
+   "best_before": 10.911527446304548,
+   "model": "D",
+   "score": 10.69744320870978,
+   "setting": "lr",
+   "value": 0.02
+  },
+  {
+   "accepted": false,
+   "best_before": 10.69744320870978,
+   "model": "D",
+   "score": 10.864014758689311,
+   "setting": "lr",
+   "value": 0.03
+  },
+  {
+   "accepted": true,
+   "best_before": 11.644968952593052,
+   "model": "B",
+   "score": 11.596284596521992,
+   "setting": "lr",
+   "value": 0.01
+  },
+  {
+   "accepted": false,
+   "best_before": 11.596284596521992,
+   "model": "B",
+   "score": 11.753550606115237,
+   "setting": "lr",
+   "value": 0.02
+  }
+ ]
+}
