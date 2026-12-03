@@ -1,3 +1,5 @@
+> **Superseded (2026-12-04).** This draft predates protocol §19–§25 and uses the first-experiment settings. Current results: `results-26-10-2026.md`; poster: `poster/poster-content.md`.
+
 # Does a Larger Transformer Teach a Smaller One to Predict Remaining Useful Life? A Pre-Registered, Ten-Seed Study of Distillation, Ensembles and Data Scarcity on C-MAPSS
 
 *Working draft, 2026-10-23. Capstone: "Optimized Transformer-Based RUL Prediction via Knowledge Distillation". The test set was evaluated once, on 2026-10-23, after every run existed. Every number about other work is taken from our full-text reviews in `literature-review/` (section numbers in brackets, e.g. [r1.6]); every number about our runs is copied from the tables generated in `results/` and was re-checked against them.*

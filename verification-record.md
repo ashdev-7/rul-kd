@@ -530,3 +530,13 @@ Rehearsal numbers come from 1-epoch runs and carry no information about §25's o
 | Order | F-027 (validation result) appended to the decision log before the read; `fewer_test_runs.csv` absent before, present after (the code refuses a second read) ✓ |
 | Read | `python -m rulkd.fewer_test --out ../results --confirm-validation-recorded`, exit 0, 104 s; stdout saved as `results/fewer_test_stdout.txt`; 1,380 runs scored, 0 NaN. A first call with `-P` failed at module lookup before any import (no output files) ✓ |
 | Independent recomputation | the 216 Q1 test verdicts and Δ recomputed from `fewer_test_runs.csv` without `rulkd`: 0 mismatches ✓ |
+### 8.29 Review and poster re-checks (2026-12-04)
+
+| Check | Result |
+|---|---|
+| Data | The local data folder named in the handoff no longer existed. `behrad3d/nasa-cmaps` was downloaded again into the scratchpad; FD003 file sizes equal §23.2 (4,213,862 / 2,826,651 / 428 bytes) ✓ |
+| Unit tests | `pytest code/tests/test_protocol.py` with that data: 120 passed, 4 skipped (GPU-only) ✓ |
+| Independent test re-score | All 1,380 §25 test runs re-scored from their saved weights. Split, scaling, windowing and scoring were re-implemented from the protocol text, without importing `rulkd.data`. Largest difference from `fewer_test_runs.csv`: 3.5e-6 RMSE; none above 1e-3 ✓. This re-read of the test files changed no choice or verdict; it checks reproducibility only |
+| Code read | `model.py`, `train.py`, `data.py`, `fewer.py`, `fewer_test.py`, `teacher_search.py`, `teacher_extend.py`, `fd003.py`, `grid.py`, `report.py` and `costs.py` were read line by line. Parameter and FLOP formulas match the modules; the teacher is frozen during distillation; seed 0 never enters a confirmation run; frozen files are hash-checked. No bug found |
+| Poster numbers | `poster/check_poster_numbers.py` recomputes every number in the poster text from `results/`: 0 untraced, 0 problems ✓ |
+| Poster file | `validate.py` (pptx skill): all validations passed. Rendered through PowerPoint and inspected after every change; no overlap or overflow in the final render ✓ |

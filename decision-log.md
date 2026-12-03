@@ -611,3 +611,16 @@ Ten seeds, paired; negative = better; intervals are 95% bootstrap over seeds. Fu
 - **Q3 on test:** no detectable difference between `T_full` and `S_full` in 8–12 of 12 cells; `T_full` better in at most 2, `S_full` better in at most 2.
 - **Checks:** every test verdict recomputed from `fewer_test_runs.csv` without `rulkd`: 0 mismatches in 216 (verification §8.28).
 - **Meaning:** the validation result (F-027) holds on the test set with the same pattern: the full-data teacher's knowledge of engines the student never saw is what helps; a same-fraction teacher does not help; teacher size does not matter. Limits as F-027 (§25.9).
+### D-055 — External-style review, A3 poster, and corrections to the public records (2026-12-03/04)
+- **What:** (1) A referee-style review of the whole study: `review-2026-12-03.md`, three rounds; round 3 is a line-by-line read of the code behind every reported number. (2) The capstone poster, rebuilt in the team's own format (`poster/old_poster.png`), sized for A3 printing, with every figure generated from `results/` by `poster/make_poster_figures.py` and every number in its text checked by `poster/check_poster_numbers.py`. (3) Public records corrected: `README.md` rewritten for §19–§25 and FD003; `paper/draft.md` marked as superseded; `results-26-10-2026.md` changed from "never made a student worse" to "never rated hurts", naming the one cell whose mean was worse (FD001, 10 %, `C`, `kd_attn`: 24.61 → 24.81, inside the margin).
+- **Why:** Yash asked for a review at the level of a strong venue and for a poster with no false or untested statement, for a national-level panel and A3 printing.
+- **Main review findings (no coding bug found):**
+  - 25 of the 26 student-alone settings chosen by the §25 search sit at a grid edge; 12 have weight decay and noise both at their maximum. The baseline at each fraction is therefore not bracketed. Untested.
+  - Students trained on fewer engines still tune and early-stop on 20 / 52 / 20 labelled validation engines.
+  - Validation and test score different mixes: 33–45 % of validation windows sit at the 125 cap, against 11–22 % of test engines.
+  - `T_f` is often no more accurate than its students, so the data control does not isolate "more engines" from "a better teacher".
+- **Poster decisions:**
+  - The team's format was kept.
+  - Three of the four Outcomes charts were kept, as the team asked; the controls chart was dropped and its result stated in the text.
+  - Removed as false or untested: "teacher-free controls", "NASA score", "the tree beat every Transformer" (`SD` at window 60 scored 12.34 on FD001), "Transformers are too large for edge processors", and "an LSTM beat the best Transformer" (`SD` at window 30 scored 12.78 on FD001).
+- **Status:** Done. The checks are in the verification record (§8.29).

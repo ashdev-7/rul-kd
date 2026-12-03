@@ -953,3 +953,21 @@ Relationship to `decision-log.md`: that file is the project's formal record (D-/
 - **Lessons on how to work.** Write the rule before the run; tune the baseline at least as hard as the method; add the control that explains the effect, not only the one that shows it; check everything twice, once without the project code; record each step as it happens. And when a premise fails repeatedly under fair tests, change the question to the one the theory says can work instead of torturing the original one.
 - **State at closing (2026-10-26).** All code, results, records, `results-26-10-2026.md`, `handoff-2026-10-26.md` and `verification-scripts/` committed and pushed to GitHub (`ashdev-7/rul-kd`, `master`). Next time: read `handoff-2026-10-26.md` first; the remaining work is the write-up (report sections and figures).
 - **When:** 2026-10-26 IST. **Where:** this note; `handoff-2026-10-26.md`; `results-26-10-2026.md`; `decision-log.md` F-021–F-028.
+## N-100 — External-style review, A3 poster, corrected public records (2026-12-03/04)
+- **What we did:**
+  - Reviewed the whole study as a referee would, in three rounds (`review-2026-12-03.md`); round 3 read the code line by line.
+  - Rebuilt the capstone poster in the team's format, sized for A3 printing (`poster/`).
+  - Corrected `README.md`, `paper/draft.md` (marked superseded) and one sentence of `results-26-10-2026.md`.
+- **What we found:**
+  - The numbers are right: 120 unit tests pass, and all 1,380 test scores reproduce from the saved weights with independently written preprocessing (largest difference 3.5e-6).
+  - No coding bug.
+  - The weaknesses are methodological. 25 of 26 student-alone settings at each fraction sit at a grid edge (baseline not bracketed). Few-engine students tune on 20 labelled validation engines. Validation and test score different mixes (33–45 % of windows at the cap against 11–22 % of test engines). The data control is confounded with teacher accuracy.
+  - The main finding (distillation helps when the teacher has seen more data) is a careful confirmation, not a discovery.
+  - Several poster statements were false or untested, and were removed (listed in D-055).
+- **Why this way:** the panel will review the poster closely and it is printed on A3. Every statement must trace to a result file, and every font must be readable at A3 (body 12 pt, captions 9.6 pt, chart text 8–9 pt).
+- **Alternatives and why not:**
+  - Keeping the 40 × 30 in layout would print body text at about 10 pt and chart labels at about 7 pt on A3.
+  - Keeping all four Outcomes charts goes against the team's request (keep 3 of 4).
+  - Running new experiments, such as the baseline ladder extension at each fraction, needs GPU quota and time before the presentation. It is listed as the first follow-up instead.
+- **When:** 2026-12-03 to 2026-12-04 IST.
+- **Where:** `review-2026-12-03.md`; `poster/` (`RUL-KD-poster.pptx`, `.pdf`, `build_poster.js`, `make_poster_figures.py`, `check_poster_numbers.py`, figures); `README.md`; `paper/draft.md`; `results-26-10-2026.md`; decision log D-055; verification record §8.29.

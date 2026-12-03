@@ -1,12 +1,22 @@
 # rul-kd: Optimized Transformer-Based RUL Prediction via Knowledge Distillation
 
-Capstone project (Yash, 2026). Remaining-useful-life prediction on NASA C-MAPSS FD001 and FD002 with
-Transformer encoders, knowledge distillation from a large teacher to small students, and a
-pre-registered comparison with LSTM, MLP and gradient-boosted-tree models.
+Capstone project (CPG No. 256, 2026). Remaining-useful-life prediction on NASA C-MAPSS FD001–FD003 with
+Transformer encoders, knowledge distillation from a large teacher to small students, a comparison with
+LSTM, MLP and gradient-boosted-tree models, and a test of distillation for students trained on fewer engines.
 
-**Status:** experiments complete; paper in progress (`paper/draft.md` is a draft and not yet updated
-with the model-family comparison). Every result is in `results/`; every finding is recorded in
-`decision-log.md` (entries F-016 to F-020).
+**Status:** experiments complete (protocol §1–§25). The final summary is `results-26-10-2026.md`; the
+poster content and figures are in `poster/` (figures generated from `results/` by
+`poster/make_poster_figures.py`). `paper/draft.md` predates §19–§25 and is superseded. Every finding is in
+`decision-log.md` (F-001 to F-028).
+
+**Main results.**
+1. With all training engines, the tuned small students reach the teacher's accuracy. Under the rule fixed
+   before the runs, no teacher beat its best student on FD001, FD002 or FD003 (§19–§24, F-021 to F-026).
+2. When a student is trained on 10%, 25% or 50% of the engines, attention distillation from a teacher
+   trained on all training engines helped in 7, 11 and 8 of 12 cells on the test set. No cell was rated
+   "hurts" (§25, F-027, F-028).
+3. A teacher trained on the same few engines gave no gain. A teacher of the student's own size, trained
+   on all engines, helped about as much as the 103k teacher.
 
 ## The study
 
@@ -18,6 +28,17 @@ with the model-family comparison). Every result is in `results/`; every finding 
 3. **Amendment B (section 18).** Is a Transformer the right model? Sensor-attention Transformers at the
    same sizes, LSTMs at matched sizes, an MLP and a gradient-boosted tree, at windows 30 and 60, with
    a control for the padding of short engine histories.
+4. **Amendments C–H (sections 19–24).** Can the teacher be made better than its students?
+   - a wider search, then an extended search;
+   - the cycle number as an extra input;
+   - FD003;
+   - a wider learning-rate range for the FD003 students.
+   
+   All validation only. Outcome: no teacher beat its best student by the pre-set margin.
+5. **Amendment I (section 25).** Students trained on 10%, 25% and 50% of the engines, re-tuned at each
+   fraction. Each is distilled from a full-data teacher (`T_full`), a teacher trained on the same few
+   engines (`T_f`), and a same-size teacher trained on all engines (`S_full`). FD001–FD003, seeds 6–10,
+   test set read once.
 
 ## What is in this repository
 
@@ -56,10 +77,21 @@ python -m rulkd.costs  --out ../results
 python -m rulkd.costs  --out ../results --families --cpu-label "<your CPU>"
 python -m rulkd.report --out ../results
 python -m rulkd.report_families --out ../results
+python -m rulkd.teacher_search --out ../results --max-hours 11                # section 19 (GPU)
+python -m rulkd.teacher_report --out ../results
+python -m rulkd.teacher_extend --out ../results --max-hours 11                # section 20 (GPU)
+python -m rulkd.teacher_extend_report --out ../results
+python -m rulkd.age_control --out ../results --max-hours 11                   # section 21 (GPU)
+python -m rulkd.teacher_age --out ../results --max-hours 11                   # section 22 (GPU)
+python -m rulkd.fd003 --out ../results --max-hours 11                         # section 23 (GPU)
+python -m rulkd.fd003_lr --out ../results --max-hours 11                      # section 24 (GPU)
+python -m rulkd.fewer --out ../results --datasets FD001 --max-hours 11        # section 25, per subset (GPU)
+python -m rulkd.fewer_test --out ../results --confirm-validation-recorded    # section 25 test set, once only
+python ../poster/make_poster_figures.py                                       # poster figures from results/
 ```
 
 GPU runs used a Kaggle Tesla T4 (main grid about 1.5 GPU-hours, Amendment A about 9, Amendment B
-3.5). Run names are hashes of their settings, so an interrupted run resumes where it stopped. The
+3.5, sections 19–24 about 9, section 25 about 18.6). Run names are hashes of their settings, so an interrupted run resumes where it stopped. The
 evaluation scripts refuse to read a test set twice.
 
 Files are stored byte-for-byte (`.gitattributes`), so the SHA-256 values recorded in the logs can be
