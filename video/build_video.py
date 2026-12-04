@@ -35,10 +35,10 @@ _F = {"": "segoeui.ttf", "sb": "seguisb.ttf", "b": "segoeuib.ttf", "l": "segoeui
       "m": "consola.ttf", "mb": "consolab.ttf"}
 F = lambda size, w="": ImageFont.truetype(os.path.join(FD, _F[w]), size)
 
-PEOPLE = [("mentor_manisha_malik", "Dr. Manisha Malik", "Mentor"),
-          ("divyansh_sharma", "Divyansh Sharma", "102303964"), ("maurya_kandhari", "Maurya Kandhari", "102322038"),
-          ("navya_sharma", "Navya Sharma", "102303850"), ("prakul_bajaj", "Prakul Bajaj", "102303863"),
-          ("yash_tyagi", "Yash Tyagi", "102303683")]
+PEOPLE = [("mentor_manisha_malik", "Dr. Manisha Malik", "Project mentor"),       # mentor first, then team
+          ("divyansh_sharma", "Divyansh Sharma", "102303964"), ("yash_tyagi", "Yash Tyagi", "102303683"),
+          ("prakul_bajaj", "Prakul Bajaj", "102303863"), ("navya_sharma", "Navya Sharma", "102303850"),
+          ("maurya_kandhari", "Maurya Kandhari", "102322038")]
 TITLE = "Knowledge Distillation for Compact Transformer-Based Remaining Useful Life (RUL) Prediction"
 SECTION_NAMES = {k: v[0] for k, v in SECTIONS.items()}
 PAD = {1: (0.25, 0.25), 2: (0.6, 1.0), 3: (0.6, 2.4), 4: (0.6, 1.6), 5: (0.6, 1.4), 7: (0.3, 0.3), 8: (0.6, 2.4)}
@@ -142,25 +142,34 @@ def s_title():
         y += 88
     d.text((M, y + 22), "Department of Computer Science and Engineering  ·  Thapar Institute of Engineering and Technology",
            font=F(28), fill=ICE)
-    cw = (W - 2 * M) / 6
-    for i, (slug, name, sub) in enumerate(PEOPLE):
-        cx, top, r = M + cw * i + cw / 2, 700, 62
-        ph = next((os.path.join(HERE, "photos", slug + e) for e in (".png", ".jpg", ".jpeg")
-                   if os.path.exists(os.path.join(HERE, "photos", slug + e))), None)
-        box = (int(cx - r), top, int(cx + r), top + 2 * r)
-        if ph:
-            img = ImageOps.fit(Image.open(ph).convert("RGB"), (2 * r, 2 * r), Image.LANCZOS, centering=(0.5, 0.35))
-            mask = Image.new("L", (2 * r, 2 * r), 0)
-            ImageDraw.Draw(mask).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
-            im.paste(img, box[:2], mask)
-        else:
-            d.ellipse(box, fill=(39, 66, 135))
-            d.text((cx, top + r), "".join(p[0] for p in name.replace("Dr. ", "").split()), font=F(40, "sb"),
-                   fill=WHITE, anchor="mm")
-        d.ellipse([box[0] - 4, box[1] - 4, box[2] + 4, box[3] + 4], outline=WHITE, width=3)
-        d.text((cx, top + 2 * r + 42), name, font=F(28, "sb"), fill=WHITE, anchor="mm")
-        d.text((cx, top + 2 * r + 80), sub, font=F(24), fill=ICE, anchor="mm")
+    d.line([M, 530, W - M, 530], fill=(39, 66, 135), width=2)
+    d.text((M, 575), "MENTOR", font=F(24, "sb"), fill=ICE, anchor="lm")
+    mentor, team = PEOPLE[0], [p for p in PEOPLE[1:]]
+    avatar(im, d, M + 62, 690, 62, *mentor, name_size=34)           # mentor: same size as before
+    d.text((M, 820), "TEAM", font=F(24, "sb"), fill=ICE, anchor="lm")
+    cw = (W - 2 * M) / len(team)
+    for k, person in enumerate(team):                                # team: 70% of the mentor's size
+        avatar(im, d, M + k * cw + 43, 915, 43, *person, name_size=25, gap=16)
     return im
+
+
+def avatar(im, d, cx, cy, r, slug, name, sub, name_size, gap=22):
+    """Round photo (or initials) with the name and second line to its right."""
+    ph = next((os.path.join(HERE, "photos", slug + e) for e in (".png", ".jpg", ".jpeg")
+               if os.path.exists(os.path.join(HERE, "photos", slug + e))), None)
+    box = (int(cx - r), int(cy - r), int(cx + r), int(cy + r))
+    if ph:
+        img = ImageOps.fit(Image.open(ph).convert("RGB"), (2 * r, 2 * r), Image.LANCZOS, centering=(0.5, 0.35))
+        mask = Image.new("L", (2 * r, 2 * r), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
+        im.paste(img, box[:2], mask)
+    else:
+        d.ellipse(box, fill=(39, 66, 135))
+        d.text((cx, cy), "".join(p[0] for p in name.replace("Dr. ", "").split()), font=F(int(r * 0.6), "sb"),
+               fill=WHITE, anchor="mm")
+    d.ellipse([box[0] - 3, box[1] - 3, box[2] + 3, box[3] + 3], outline=WHITE, width=2)
+    d.text((cx + r + gap, cy - 4), name, font=F(name_size, "sb"), fill=WHITE, anchor="ls")
+    d.text((cx + r + gap, cy + 6), sub, font=F(int(name_size * 0.82)), fill=ICE, anchor="lt")
 
 
 def s_hook():
