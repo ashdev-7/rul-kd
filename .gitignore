@@ -14,3 +14,6 @@ __pycache__/
 downloads/
 # licence not yet chosen (D-043)
 LICENSE
+video/photos/
+video/build/
+video/*.mp4

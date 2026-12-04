@@ -105,7 +105,7 @@ list([
   ["Models: ", "one Transformer at five sizes: T and A–D."],
   ["Loss: ", "(1−α)·MSE(label) + α·MSE(teacher) + β·KL(attention)."],
   ["Fewer engines: ", "students get 10/25/50% of engines; control teachers T_f (same few engines), S_full (student-sized, all engines)."],
-  ["Evaluation: ", "5 paired seeds; a cell (subset × student) helps if RMSE drops ≥ max(0.3, sd) on ≥ 4 of 5 seeds."],
+  ["Evaluation: ", "5 paired seeds; a cell (subset × student) helps if mean RMSE drops ≥ max(0.3, sd) and is lower on ≥ 4 of 5 seeds."],
 ], card("METHODOLOGY", 25, 848, 447, 1175));
 
 // ================= MIDDLE COLUMN =================
@@ -206,7 +206,7 @@ c = card("TECHNOLOGIES USED", 1152, 662, 1575, 885);
 }
 
 list([
-  ["Full data: ", "a small Transformer is about as accurate as the teacher, so KD adds little."],
+  ["Full data: ", "a small Transformer is about as accurate as the teacher, so there is little left for KD to add."],
   ["Fewer engines: ", "attention KD from a fleet-trained teacher helped in 7, 11 and 8 of 12 cells; none rated “hurts”."],
   ["Controls: ", "a teacher trained on the same few engines gave little or no gain."],
   ["Limitations: ", "FD001–FD003, five seeds, CPU only; an LSTM (FD001) and a boosted tree (FD001–FD002) beat our time-attention Transformer."],

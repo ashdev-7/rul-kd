@@ -624,3 +624,40 @@ Ten seeds, paired; negative = better; intervals are 95% bootstrap over seeds. Fu
   - Three of the four Outcomes charts were kept, as the team asked; the controls chart was dropped and its result stated in the text.
   - Removed as false or untested: "teacher-free controls", "NASA score", "the tree beat every Transformer" (`SD` at window 60 scored 12.34 on FD001), "Transformers are too large for edge processors", and "an LSTM beat the best Transformer" (`SD` at window 30 scored 12.78 on FD001).
 - **Status:** Done. The checks are in the verification record (§8.29).
+### D-056 — Poster wording aligned with the code; live demo script for the project video (2026-12-04)
+- **What:**
+  - (1) The poster's evaluation bullet now states the rule as `fewer.effect` implements it: a cell helps if the mean RMSE drops by at least max(0.3, sd of the student alone) and the distilled student is better on at least 4 of 5 seeds. The earlier wording ("drops ≥ max(0.3, sd) on ≥ 4 of 5 seeds") read as a large drop on every seed.
+  - (2) "so KD adds little" became "so there is little left for KD to add". The full-data distillation effect was measured only in the first experiment, with earlier settings; with the final settings it is an inference from the teacher not being better.
+  - (3) `demo/demo.py`: loads the stored FD001 seed-6 runs (teacher T, student D, and student D at 25 % alone and with attention KD from the full-data teacher), predicts on all 100 test engines, and times one CPU prediction. Every RMSE it prints equals `fewer_test_runs.csv` (13.71, 16.22, 23.09, 15.63).
+- **Why:** Yash asked that the video plan be coherent with the actual code, outputs, objectives and poster. The demo makes the guideline's "live demo of the working product" something that runs on the real saved models.
+- **Status:** Done.
+### D-057 — Project demonstration video built (2026-12-04)
+- **What:** `video/RUL-KD-demo-video.mp4`: 7 min 22 s, 1920 × 1080, in the guideline's eight sections, each inside its time limit.
+  - The narration (`video/narration.py`) is spoken by the Windows Zira voice.
+  - The slides are drawn by `video/build_video.py` from verified content and the poster figures.
+  - The live demo section replays a real, paced run of `demo/demo.py --pause …` and `poster/check_poster_numbers.py`, captured line by line with timestamps (`video/capture_demo.py`). Every RMSE shown equals the stored result.
+  - Live CPU timings vary with machine load (1.09–1.63 ms for T, 0.32–0.47 ms for D across runs), so the narration states the stable ratio ("about three times faster") instead of absolute times.
+- **Not done / pending:** photos of four team members (initials placeholders; rebuild once the files are in `video/photos/`). Photos and video outputs are git-ignored.
+- **Status:** Done, pending photos.
+### D-058 — Video audited against results and redesigned (2026-12-04)
+- **What:** Yash asked for exact coherence with results, methodology and problem statement, and a more professional look. The narration was audited line by line, and four statements were corrected:
+  1. The proposal's problem statement (cut size and inference time, keep accuracy, for resource-constrained use) is now stated in section 2.
+  2. The workflow no longer says cost is measured on the test engines; cost comes from `costs.py`.
+  3. Results no longer say "across five seeds" for size and speed, which are model properties.
+  4. The checker claim is narrowed to "every number in our poster's text".
+- **Design:** white slides, one navy accent, grey hierarchy, one message headline per slide, crossfades, and the same bullet style everywhere.
+- **Charts:** re-drawn by `video/make_video_figures.py`. Every plotted value is recomputed from `results/` and asserted equal to `poster/poster_numbers.json` (the script stops on any mismatch). Cost ratios checked against `costs.json`: 105.06× weights, 100.27× FLOPs, 3.16× CPU (stated as 3.2×).
+- **Result:** 7.71 min, all eight sections inside the guideline limits.
+- **Status:** Done, pending four team photos.
+### D-059 — Video narration re-voiced with ElevenLabs "Abhi" (Indian English) (2026-12-05)
+- **What:** narration replaced by an Indian-English voice, as the team asked: ElevenLabs "Abhi - Natural, Clear and Intelligent", Multilingual v2, speed 1.0, stability 50%, similarity 75%, style 0, speaker boost on.
+- **How:**
+  - The text is `video/narration_elevenlabs.py`: the same audited claims as D-058, worded for natural speech. Section 7 was shortened by four words, with no claim changed.
+  - Free ElevenLabs accounts cannot use library voices through the API (HTTP 402, `paid_plan_required`). Yash therefore generated the 18 clips on the website from a copy-button sheet (`video/make_clip_sheet.py`), and `video/import_clips.py` imports them, trimming silence to 0.10 s.
+- **Checks:**
+  - Clip order and lengths were checked against the text; the overall pace is 2.32 words per second.
+  - A local speech-to-text pass (faster-whisper small.en, in a scratch environment) found every clip complete, apart from digit/word formatting and five doubtful spots.
+  - Yash listened to those five and confirmed them correct; the larger-model re-check was stopped by Claude Code for low system memory and not re-run.
+  - The live demo was re-captured with pauses matched to the new clips: every RMSE equals the stored result; T 0.75 ms vs D 0.23 ms on that run.
+- **Result:** 8.01 min. Sections 9.4 / 83.4 / 52.3 / 105.3 / 34.2 / 92.0 / 59.7 / 44.3 s, all within limits. Section 7 gaps cut to 0.3 s each to stay under 60 s.
+- **Status:** Done, pending four team photos. The Windows-voice clips are kept in `video/build/audio_zira`.

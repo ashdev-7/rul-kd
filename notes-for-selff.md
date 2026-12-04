@@ -971,3 +971,42 @@ Relationship to `decision-log.md`: that file is the project's formal record (D-/
   - Running new experiments, such as the baseline ladder extension at each fraction, needs GPU quota and time before the presentation. It is listed as the first follow-up instead.
 - **When:** 2026-12-03 to 2026-12-04 IST.
 - **Where:** `review-2026-12-03.md`; `poster/` (`RUL-KD-poster.pptx`, `.pdf`, `build_poster.js`, `make_poster_figures.py`, `check_poster_numbers.py`, figures); `README.md`; `paper/draft.md`; `results-26-10-2026.md`; decision log D-055; verification record §8.29.
+## N-101 — Video plan checked against the code; poster wording fixed; live demo (2026-12-04)
+- **What we did:**
+  - Checked every claim of the video outline against the code, `results/` and the poster.
+  - Fixed two poster statements (D-056).
+  - Wrote and ran `demo/demo.py`.
+- **What we found:**
+  - The outline's hook ("985 weights predicted as well as 103,489") was false for FD001: student D is 1.34 RMSE worse there, 0.68 better on FD002 and 0.18 worse on FD003.
+  - The poster's rule wording did not match `fewer.effect`.
+  - The demo reproduces the stored test RMSEs exactly. Live CPU time on the laptop was 1.14 ms (T) and 0.33 ms (D), against the formal 21-round 1.00 / 0.32 ms in `costs.json`.
+- **Why this way:** the video must show the actual working product and state nothing the code does not do.
+- **Alternatives and why not:** a slideshow of results instead of a live run would not meet the guideline; retraining live takes too long and would not reproduce the reported numbers.
+- **When:** 2026-12-04 IST.
+- **Where:** `poster/build_poster.js`, `poster/RUL-KD-poster.pptx`/`.pdf`, `demo/demo.py`, decision log D-056.
+## N-102 — Demonstration video (2026-12-04)
+- **What we did:** built the video end to end. Narration was generated from the verified outline; the demo was run for real with pauses taken from the narration lengths; the slides were drawn in the poster's style; everything was assembled with ffmpeg.
+- **What we found:**
+  - The full unit-test run takes about 67 s with data loaded, too long for the demo slot. The demo therefore runs the poster number checker, and the 120 passing tests are stated in section 4 instead of being shown partially.
+  - The first narration quoted absolute CPU times that did not match a later run; it now states the ratio.
+- **Why this way:** Yash had no time to record; the guideline asks for a live demo of the working product. A paced real run keeps the program's own timing and outputs.
+- **Alternatives and why not:**
+  - A desktop screen capture would interrupt Yash's machine and depends on console fonts and window placement.
+  - A slideshow of results only would not satisfy the guideline's live demo requirement.
+- **When:** 2026-12-04 IST.
+- **Where:** `video/` (`narration.py`, `make_audio.py`, `capture_demo.py`, `build_video.py`), `demo/demo.py` (new `--pause` option), `.gitignore`.
+## N-103 — Video audit and redesign (2026-12-04)
+- **What we did:** re-checked every spoken and on-screen claim against `results/`, the protocol, the proposal and the code; fixed the four over-reaching or missing statements (D-058); rebuilt the slides in a single-accent design; replaced the poster figure crops with charts drawn for 1080p from the result files.
+- **What we found:** the earlier narration put size and speed "across five seeds", and said cost was measured on the test engines. Neither matches how `costs.py` works.
+- **When:** 2026-12-04 IST.
+- **Where:** `video/narration.py`, `video/build_video.py`, `video/make_video_figures.py`.
+## N-104 — ElevenLabs narration (2026-12-05)
+- **What we did:** re-voiced the video in Indian English using ElevenLabs (free plan, 10,000 credits; the 18 clips cost about 6,300).
+- **What we found:**
+  - Free accounts get HTTP 402 for library voices through the API, so the clips were made on the website.
+  - The key first lacked read permissions; Yash enabled them.
+  - Speech-to-text flagged five doubtful spots; Yash listened and confirmed all of them correct.
+- **Why this way:** an Indian voice for a North Indian team, with no paid plan; a paid plan was offered and declined in favour of the website route.
+- **To do:** delete or rotate the API key, which was pasted into the chat. Check ElevenLabs' free-plan attribution terms. Add the four photos, then rebuild with `python video/build_video.py` (the audio is already in `video/build/audio`).
+- **When:** 2026-12-05 IST.
+- **Where:** `video/narration_elevenlabs.py`, `make_clip_sheet.py`, `import_clips.py`, `build_video.py` (section 7 padding).
