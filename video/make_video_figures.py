@@ -156,15 +156,18 @@ save(fig, "helps.png")
 sys.path.insert(0, os.path.join(ROOT, "code"))
 from rulkd import data  # noqa: E402
 df = data.load_train(data.default_data_dir(), "FD001")
-e = df[df.unit == 1]
+tr, _ = data.split_engines(df.unit.to_numpy(), 6)                     # the model's own scaling (seed 6):
+xs = data.apply_scaler(df, data.fit_scaler(df[df.unit.isin(tr)]))     # per-regime z-score, training engines
+sel = (df.unit == 1).to_numpy()
+e = df[sel]
 fig, axes = plt.subplots(2, 1, figsize=(7.4, 6.6), sharex=True, layout="constrained")
 for s, c in zip(["s2", "s4", "s11"], [NAVY, LIGHT, GREY]):
-    v = e[s].to_numpy()
-    axes[0].plot(e.cycle, (v - v.mean()) / v.std(), color=c, lw=1.6, label=s)
-axes[0].set_title("FD001 engine 1: three of its 14 sensors", loc="left")
-axes[0].set_ylabel("Sensor (z-score)")
+    axes[0].plot(e.cycle, xs[sel, data.SENSORS.index(s)], color=c, lw=1.6, label=s)
+axes[0].set_title("FD001 engine 1: 3 of the 14 sensors, as the model sees them", loc="left", fontsize=17)
+axes[0].set_ylabel("Scaled sensor value")
 axes[0].legend(ncol=3, fontsize=14, loc="upper left")
-rul = np.minimum(len(e) - e.cycle.to_numpy(), data.CAP)
+rul = np.minimum(len(e) - e.cycle.to_numpy(), data.CAP)        # = make_windows label: min(n - t, CAP)
+assert e.cycle.to_numpy()[0] == 1 and (np.diff(e.cycle.to_numpy()) == 1).all()
 axes[1].plot(e.cycle, rul, color=NAVY, lw=3)
 axes[1].set_title("Target: remaining useful life, capped at 125", loc="left")
 axes[1].set_ylabel("RUL (cycles)")

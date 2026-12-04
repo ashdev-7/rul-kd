@@ -177,8 +177,8 @@ def s_hook():
     d.text((M, 330), "A model 105× smaller than our Transformer came within", font=F(64, "sb"), fill=INK)
     d.text((M, 420), "1.4 RMSE cycles of it, and beat it on one dataset.", font=F(64, "sb"), fill=INK)
     d.text((M, 580), "So when does a big model actually need to teach a small one?", font=F(52, "i"), fill=NAVY)
-    d.text((M, 760), "Student D (985 weights) minus teacher T (103,489 weights), test RMSE, mean of 5 seeds:", font=F(28),
-           fill=MUTED)
+    d.text((M, 760), "Test RMSE gap, student D (985 weights) vs teacher T (103,489 weights), mean of 5 seeds;  "
+           "+ = student worse, − = student better:", font=F(28), fill=MUTED)
     d.text((M, 805), "FD001 +1.34    FD002 −0.68    FD003 +0.18", font=F(30, "sb"), fill=BODY)
     return im
 
@@ -497,9 +497,14 @@ def main():
     import imageio_ffmpeg
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
                     "-i", lst, "-i", apath, "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium",
-                    "-crf", "18", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", f"{t:.2f}", "-movflags", "+faststart", OUT],
+                    "-crf", "18", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", f"{t:.2f}", "-movflags", "+faststart", OUT + ".tmp.mp4"],
                    check=True)
-    print("written", OUT)
+    try:
+        os.replace(OUT + ".tmp.mp4", OUT)
+        print("written", OUT)
+    except PermissionError:                                   # old file open in a player
+        os.replace(OUT + ".tmp.mp4", OUT[:-4] + "-new.mp4")
+        print("old video is open elsewhere; written", OUT[:-4] + "-new.mp4")
     for sec, (name, lo, hi) in SECTIONS.items():
         ok = (lo <= sec_time[sec] <= hi) if lo else sec_time[sec] <= hi
         print(f"  {sec} {name:24s} {sec_time[sec]:6.1f} s   limit {lo}-{hi} s   {'OK' if ok else 'OUT OF LIMIT'}")
