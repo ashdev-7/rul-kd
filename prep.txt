@@ -1,0 +1,447 @@
+PRESENTATION PREP: Optimized Transformer-Based RUL Prediction using Knowledge Distillation
+CPG 256 · Mentor: Dr. Manisha Malik · Team: Divyansh Sharma, Maurya Kandhari, Navya Sharma, Prakul Bajaj, Yash Tyagi
+Every number below comes from results/ (via paper/build/numbers.json and the result tables) or from the code.
+Read this file top to bottom once, then use sections 13-16 as the night-before revision.
+
+==========================================================================================================
+0. CONTENTS
+==========================================================================================================
+ 1. The 30-second pitch
+ 2. The problem and why it matters
+ 3. The data: NASA C-MAPSS
+ 4. Methodology: data preparation pipeline
+ 5. Architecture: the Transformer encoder and the five model sizes
+ 6. Knowledge distillation: what it is, our three arms, our three teachers
+ 7. Training and tuning
+ 8. Study design, decision rule and statistics
+ 9. Results
+10. How the study evolved (say this honestly if asked)
+11. Limitations
+12. Real-life applications
+13. Slide-by-slide talking points (18 slides, about 11 minutes)
+14. Likely questions and good answers
+15. Glossary
+16. Numbers cheat sheet (memorise this)
+
+==========================================================================================================
+1. THE 30-SECOND PITCH
+==========================================================================================================
+Remaining useful life (RUL) = how many more operating cycles an engine can run before it fails. Transformers
+predict RUL well but are big. Knowledge distillation (KD) trains a small "student" model to copy a big "teacher"
+model, hoping to keep the accuracy at a fraction of the cost.
+
+We asked: does distillation actually help a small Transformer, compared with the same small model trained on its
+own with equally careful tuning? We built one teacher (103,489 weights) and four students (18,625 down to 985
+weights), tested on NASA C-MAPSS FD001, FD002 and FD003 with multiple seeds and a decision rule fixed in advance.
+
+Two answers:
+ (a) With all training engines, the small model is already about as good as the teacher, so distillation has
+     nothing to add. The smallest student has 105x fewer weights, 100x fewer FLOPs and is 3.2x faster on a CPU.
+ (b) When the student only gets 10%, 25% or 50% of the engines, distillation from a teacher trained on ALL engines
+     helps clearly: test error falls by 3.17, 3.75 and 1.06 cycles on average. Two control experiments show the
+     gain comes from the extra engines the teacher saw, not from the teacher being large.
+
+One-line takeaway: "Distillation transfers knowledge of engines the student never saw, not capacity."
+
+==========================================================================================================
+2. THE PROBLEM AND WHY IT MATTERS
+==========================================================================================================
+Maintenance strategies:
+ - Reactive: run until failure. Unsafe and expensive for engines.
+ - Preventive: replace parts at fixed intervals. Safe but wastes parts that still had life left.
+ - Predictive / condition-based: estimate remaining life from sensor data and act just in time.
+   RUL prediction is the core of predictive maintenance.
+
+Why small models: an on-board or edge device (a cheap processor next to the machine) has little memory and
+compute. A model with ~1,000 weights fits almost anywhere; one with 100,000 is harder.
+
+Why we doubted the published distillation results (this is our research gap, slide 7):
+ - Student-alone baselines in KD papers were usually not tuned; the "gain" could just be the untuned baseline.
+ - Single runs, no seeds, no variance, so a 0.1-1.6 RMSE "gain" may be noise.
+ - Preprocessing differences between papers move RMSE as much as the claimed gains.
+ - Teacher-free alternatives (self-distillation etc.) were rarely compared.
+ - Nobody had pinned down WHEN distillation helps.
+ - CPU latency and cost were rarely measured next to accuracy.
+
+Our contribution: a controlled comparison (equal tuning for every model, paired seeds, independent student
+baselines, extra teacher controls, decision rule written before the runs, test set read once).
+
+==========================================================================================================
+3. THE DATA: NASA C-MAPSS
+==========================================================================================================
+C-MAPSS = Commercial Modular Aero-Propulsion System Simulation (Saxena et al., 2008). Simulated run-to-failure
+data of turbofan engines. Each engine starts healthy with unknown wear, develops a fault, and runs until failure.
+Each row = one engine, one cycle: 3 operating settings + 21 sensors (26 columns with engine id and cycle).
+
+Subsets we used:
+             Conditions  Fault modes  Train engines  Test engines
+   FD001         1            1            100            100
+   FD002         6            1            260            259
+   FD003         1            2            100            100
+Test engines are cut off before failure; the true RUL at the cut-off is given in a separate file.
+
+The 14 sensors used: s2, s3, s4, s7, s8, s9, s11, s12, s13, s14, s15, s17, s20, s21 (the others are constant or
+near-constant). The 3 operating settings are used only to decide which operating condition ("regime") a row is in.
+
+==========================================================================================================
+4. METHODOLOGY: DATA PREPARATION PIPELINE (code/rulkd/data.py)
+==========================================================================================================
+ 1. Load the raw files and VALIDATE them: row count, engine count and number of regimes are checked against the
+    known values (e.g. FD001 train = 20,631 rows, 100 engines, 1 regime). The program stops if anything differs.
+ 2. Engine split: per seed, training engines are split 80% train / 20% validation BY ENGINE (no engine on both
+    sides, so no leakage between train and validation).
+ 3. Per-regime z-score: each sensor is standardised separately for each operating condition, using statistics
+    from that seed's TRAINING engines only (no peeking at validation or test).
+ 4. Label: at cycle t of an engine that fails after cycle n, RUL = min(n - t, 125). The cap of 125 is standard:
+    early in life the engine is "healthy" and the exact RUL is not knowable from sensors. Divided by 125 for training.
+ 5. Windows: 30 consecutive cycles x 14 sensors. Windows for every end cycle t >= 20; if t < 30 the window is
+    left-padded with the engine's first row.
+ 6. (Fewer-engine experiment only) keep a seeded subset of 10/25/50% of the training engines for the student.
+ Test side: one window per test engine = its last 30 cycles; prediction clipped to [0, 125]; scaled with the same
+ seed's training statistics.
+
+Metrics:
+ - RMSE in cycles (main metric; lower is better).
+ - NASA score: sum over engines of exp(-e/13)-1 if early (e<0) or exp(e/10)-1 if late (e = predicted - true).
+   Late predictions are punished more, because predicting failure too late is dangerous.
+ - Cost: number of weights, FLOPs per window, model file size, CPU latency.
+
+==========================================================================================================
+5. ARCHITECTURE (code/rulkd/model.py)
+==========================================================================================================
+Overall system (slide 8 block diagram): C-MAPSS files -> data module -> windowed tensors -> teacher T and students
+A-D -> distillation arms (kd_out, kd_attn) and controls -> tuning on validation (seed 0) -> final runs over seeds ->
+evaluation (test read once) -> reports (paired differences, bootstrap CIs, verdict rule) and cost module.
+
+The model (same design for teacher and students; only the size changes):
+ Input window (30 cycles x 14 sensors)
+  -> Linear projection 14 -> d
+  -> + learned positional embedding (30 x d)
+  -> L encoder blocks, each: LayerNorm -> multi-head self-attention (h heads) -> residual,
+                             LayerNorm -> Linear d->2d -> GELU -> Linear 2d->d -> residual   ("pre-norm")
+  -> final LayerNorm -> mean over the 30 time steps
+  -> Linear d -> 1  (scaled RUL; x125 = cycles)
+Attention runs over TIME (which of the 30 cycles matter). Parameter count = 48d + 1 + L(8d^2 + 11d).
+
+Sizes (d = width, L = layers, h = heads):
+   Model   (d, L, h)    Weights   FLOPs/window   CPU latency (1 thread)
+   T       (64, 3, 4)   103,489    6,643,328       1.00 ms     <- teacher
+   A       (32, 2, 4)    18,625    1,240,384       0.63 ms
+   B       (16, 2, 2)     5,217      374,432       0.55 ms
+   C       (16, 1, 2)     2,993      193,952       0.32 ms
+   D       ( 8, 1, 2)       985       66,256       0.32 ms     <- smallest student
+T is 5.6x to 105x larger than the students. D vs T: 105x fewer weights, 100x fewer FLOPs, 3.2x lower latency.
+Why latency falls less than FLOPs: at these tiny sizes, fixed overheads (Python/PyTorch call cost, memory) dominate.
+Latency: batch 1, one CPU thread, Intel Core i5-11400H laptop, median of 21 interleaved rounds of 1,000 calls.
+
+==========================================================================================================
+6. KNOWLEDGE DISTILLATION
+==========================================================================================================
+Idea (Hinton et al., 2015): a student learns from the labels AND from a trained teacher's outputs. The teacher's
+predictions are a smoother, better-informed target than the raw labels.
+
+Our three training arms (code/rulkd/train.py, loss_fn):
+ alone   : loss = MSE(student, label)
+ kd_out  : loss = (1 - alpha) * MSE(student, label) + alpha * MSE(student, teacher prediction)
+ kd_attn : loss = kd_out loss + beta * KL(teacher attention || student attention)
+           (attention map of the last encoder block, averaged over heads; each row is a probability
+            distribution over the 30 time steps, so teacher and student maps have the same shape whatever
+            their size: no adapter layer needed)
+ alpha from {0.25, 0.5, 0.75, 1}, beta from {0.1, 0.3, 1, 3}. No temperature: for a single number output a
+ temperature cancels out. The teacher is frozen and only sees the student's own training windows.
+
+The three teachers in the fewer-engine experiment (this is the clever part of the design):
+ T_full : the 103,489-weight teacher trained on ALL training engines            (main condition)
+ T_f    : the same 103,489-weight architecture trained on the student's FEW engines  (DATA control)
+ S_full : a model the SAME SIZE as the student, trained on ALL engines           (SIZE control)
+ Logic: if the gain came from the teacher being big, T_f would help (it is big). It doesn't.
+        If the gain came from extra data, S_full would help (it saw all engines). It does, as much as T_full.
+        So: the gain is the extra data, not the size.
+
+==========================================================================================================
+7. TRAINING AND TUNING
+==========================================================================================================
+ - Optimiser AdamW, batch 256, 3-epoch linear warm-up, gradient clipping at 1.0.
+ - Early stopping on validation RMSE; the best validation epoch is kept.
+   (First grid: up to 60 epochs, patience 10. Widened search and fewer-engine study: up to 200 epochs, patience 20.)
+ - Hyperparameters (learning rate, dropout, weight decay, Gaussian input noise) are tuned on VALIDATION engines
+   only, seed 0, the same search for every model. Then frozen to configs_frozen*.json with a SHA-256 hash; final
+   runs refuse to start if a frozen file changed.
+ - Fewer-engine study: the student alone is re-tuned at each fraction (up to 15 trials) so it gets MORE tuning
+   than any distilled arm (8 trials per teacher). This makes the comparison fair, even generous to "alone".
+ - Training on Kaggle Tesla T4 GPUs: 2,844 fewer-engine runs = 18.6 GPU-hours. Thousands of runs overall.
+ - Each run saves one .json (settings, learning curve, scores) and one .pt (weights); run name = hash of settings.
+
+==========================================================================================================
+8. STUDY DESIGN, DECISION RULE AND STATISTICS
+==========================================================================================================
+Full-data question: is the teacher better than its best student?
+ Teacher counts as "established" only if its mean validation RMSE beats the best student by at least
+ max(0.3, sd of that student) AND it wins on at least 4 of 5 paired seeds (seeds 6-10).
+
+Fewer-engine question: does distillation help?
+ A "cell" = one subset x one fraction x one student (3 subsets x 4 students = 12 cells per fraction).
+ Delta = mean RMSE(alone) - mean RMSE(distilled). Margin m = max(0.3, sd of alone).
+ HELPS if Delta >= m AND better on >= 4 of 5 paired seeds. HURTS in the mirror case. Otherwise no difference.
+ The sentence "distillation helps students with fewer engines" is written for a fraction only if an arm helps in
+ at least 7 of 12 cells and hurts in none (that is the "bar: 7 of 12" line on slide 14).
+ Validation verdicts were recorded first; then the test set was read ONCE for all 1,380 test runs.
+
+Statistics (added for the paper, from saved weights, no new training):
+ - Mean paired difference over the 60 cell-by-seed pairs, with a 95% two-level bootstrap interval
+   (seeds resampled within each subset, test engines resampled within each subset; 2,000 resamples).
+ - Why: "4 of 5 seeds" alone has a 0.19 chance under no effect, so the intervals give the real evidence.
+ - A mixed model (random intercept per cell) gives similar intervals; a sign test is also reported.
+ - Reproducibility check: all 1,380 test scores recomputed by an independent implementation; largest
+   difference 3.5e-6 cycles. 78 test functions / 124 test cases (pytest) pass.
+
+==========================================================================================================
+9. RESULTS
+==========================================================================================================
+9.1 Full data (after the widened, equal search; test RMSE, mean of seeds 6-10)
+            T       A       B       C       D
+   FD001  14.52   15.41   18.18   15.07   15.86
+   FD002  14.69   14.76   13.75   15.12   14.01
+   FD003  14.01   14.23   13.91   15.11   14.18
+ - Teacher NOT established on any subset: its validation lead was +0.08, -0.42, -0.14 cycles on FD001/2/3
+   against required margins of 0.62, 0.38, 0.53 (negative = teacher worse).
+ - On test, best student is 0.55 behind T on FD001 (C 15.07 vs 14.52) and AHEAD on FD002 (B 13.75 vs 14.69)
+   and FD003 (B 13.91 vs 14.01).
+ - Smallest student D: 1.34 behind on FD001, 0.68 ahead on FD002, 0.18 behind on FD003.
+ - B on FD001 (18.18) is unstable across seeds (sd 4.39); mention only if asked.
+ => Compression is nearly free; with all data, just train the small model directly. Distillation had nothing to add.
+
+9.2 First (main) grid, before the widened search (slide 10 graph; 10 seeds, window 30)
+ - Teacher T was WORSE than its students: FD001 T 17.01 vs D 15.90; FD002 T 17.55 vs D 14.30.
+ - That told us the teacher was under-tuned, so we widened the search for ALL models equally (section 10).
+ - Reference lines on that graph: MLP 14.3 / GBT 12.5 on FD001; MLP 14.8 / GBT 14.0 on FD002 (window 30).
+
+9.3 Fewer engines (the main positive result; slides 10 and 14)
+ Student alone, mean of 12 cells:  10% -> 23.91,  25% -> 19.72,  50% -> 16.54   (full data: 14.97)
+ With attention KD from T_full:     10% -> 20.74,  25% -> 15.97,  50% -> 15.48
+ Pre-set verdicts on test (cells of 12 where KD helps / hurts):
+                      10%     25%     50%
+   kd_attn T_full     7/0    11/0     8/0   -> statement written at EVERY fraction
+   kd_out  T_full     5/0    11/0     6/0   -> written at 25% only
+   kd_attn T_f        1/1     0/0     2/0   (data control: almost nothing)
+   kd_attn S_full     9/0    12/0     7/0   (size control: as good as T_full)
+ Pooled test effect (RMSE drop in cycles, 95% bootstrap interval, pairs better of 60):
+   kd_attn T_full   3.17 [2.19, 4.31] 51/60 | 3.75 [2.73, 4.77] 59/60 | 1.06 [0.64, 1.54] 52/60
+   kd_out  T_full   2.30 [1.78, 2.85] 53/60 | 3.28 [2.40, 4.14] 59/60 | 0.68 [0.31, 1.10] 46/60
+   kd_attn S_full   3.62 [2.50, 4.84]       | 3.62 [2.52, 4.81]       | 1.11 [0.70, 1.60]
+   kd_attn T_f      0.33 [-0.11, 0.86]      | 0.05 [-0.91, 1.00]      | 0.15 [-0.28, 0.55]   <- includes zero
+ Biggest gain at 25%: per subset 20.62 -> 16.59 (FD001), 16.64 -> 15.01 (FD002), 21.89 -> 16.30 (FD003).
+ Note: distilled students at a fraction are still worse than the full-data student alone (14.97). Distillation
+ does not replace the missing engines; it recovers part of the loss.
+
+9.4 Where the error falls (25% of engines, by true RUL)
+   0-25 cycles left: 12.8 -> 8.5   |  25-50: 17.2 -> 12.5   |  at the 125 cap: 14.6 -> 13.2
+ => Engines close to failure gain the most. Those are exactly the predictions that trigger maintenance.
+
+9.5 Other findings (slide 13)
+ - Gradient-boosted tree (GBT) beat the time-attention Transformers at window 60: FD001 12.59 vs 14.20,
+   FD002 11.83 vs 13.80. A small sensor-attention Transformer (SD, attention across the 14 sensors, 60-cycle
+   window) was the best model on FD001 at 12.34.
+ - Main grid, window 30: an ensemble of five D students was the best time-attention model (FD001 14.82,
+   FD002 13.77).
+ - Honest reading: our Transformers are not state of the art; the study is about WHEN distillation helps,
+   not about beating the leaderboard.
+
+==========================================================================================================
+10. HOW THE STUDY EVOLVED (if asked "did your plan change?")
+==========================================================================================================
+ 1. First grid (smaller search): the teacher came out WORSE than every student. Distilling from a worse
+    teacher makes no sense, so we could not answer the question yet.
+ 2. Widened search for ALL models alike + an extension of settings that hit the edge of their range
+    (+ the engine's cycle number as an extra input, given to teacher and students). Teacher still not
+    better than its best student => "on full data there is nothing to distil."
+ 3. Added FD003 (its test set was read for the first time in the final experiment: cleanest confirmation).
+ 4. Objective 7, "when does distillation help?" (slide 5 says it was added after the mid-semester review)
+    => the fewer-engine experiment with the two controls (T_f, S_full).
+ Every change was written as a dated protocol amendment BEFORE its runs (training-protocol.md, decision-log.md).
+ Say "fixed in advance with a dated change log", not "pre-registered" (it was not registered with a third party).
+
+==========================================================================================================
+11. LIMITATIONS (say them before the panel does)
+==========================================================================================================
+ - Base accuracy: our window-30 time-attention models are not state of the art (GBT and a sensor-attention
+   model did better in earlier stages).
+ - Scope: one architecture family, one window length, three subsets.
+ - Five seeds per comparison; settings picked on one seed.
+ - At a fraction, the students still use validation engines and scaling statistics from the full split.
+ - Missing baselines at the fractions: self-distillation, ensembles, fine-tuning the full-data model.
+ - C-MAPSS is SIMULATED data; no real engine fleet was used.
+ - Latency measured on a laptop CPU, not on an embedded device.
+
+==========================================================================================================
+12. REAL-LIFE APPLICATIONS
+==========================================================================================================
+Where RUL prediction is used:
+ - Aircraft engines: plan engine removal and shop visits; avoid in-flight shutdowns (C-MAPSS models this).
+ - Wind turbines (gearboxes, bearings), gas turbines in power plants.
+ - Industrial pumps, compressors, motors in factories, oil and gas.
+ - Railways (bogies, traction motors), trucks and fleets, batteries in electric vehicles.
+Why a 985-weight model matters there:
+ - Runs on cheap edge hardware next to the machine; low power; no need to stream all sensor data to a server.
+ - Our measured cost: 0.32 ms per prediction on one laptop CPU thread, 66,256 FLOPs per window.
+Where OUR finding applies (the "when to distil" answer):
+ - A new site or new customer has few run-to-failure histories of its own, but a manufacturer has a model
+   trained on its whole fleet. Distil the fleet model into the site's small model: our results say this helps.
+ - Data cannot be shared (privacy, contracts) but models can: share a teacher, not the data.
+ - The teacher does NOT need to be large: a fleet-trained model of the deployment size teaches as well.
+ - If you DO have all the data, skip distillation and train the small model directly.
+Careful wording in the viva: these are uses our results point to; we did not deploy on real hardware or real
+fleets. Say "our results suggest", not "we proved in industry".
+
+==========================================================================================================
+13. SLIDE-BY-SLIDE TALKING POINTS (18 slides, aim for about 11 minutes)
+==========================================================================================================
+ 1  Title (15 s): project title, team, mentor Dr. Manisha Malik, CPG 256.
+ 2  Contents (15 s): read the 12 headings quickly.
+ 3  Background (30 s): maintenance types; RUL = cycles left; big Transformers cost more; KD aims to keep accuracy
+    at lower cost; our question: does KD actually help a small model vs training it alone?
+ 4  Scope and utility (30 s): FD001-FD003; 1 teacher + 4 students; kd_out and kd_attn; metrics; 10/25/50% study.
+ 5  Objectives (30 s): 7 objectives, all met; objective 7 (when does KD help) added after the mid-sem review.
+ 6  Literature survey (40 s): DAST (sensor + time attention), TBiGNet (tiny Transformer-BiGRU), KDnet-RUL
+    (KD for RUL compression), A-DDF (output + feature KD), TransKD (Transformer-to-Transformer KD, from
+    semantic segmentation).
+ 7  Research gaps (35 s): untuned baselines, single runs, preprocessing differences, no teacher-free
+    comparison, unclear conditions, cost not measured. Our answer: equal tuning, seeds, controls.
+ 8  Architecture block diagram (50 s): walk the arrows top to bottom: data -> windows -> teacher/students/
+    arms/controls -> tuning (seed 0, frozen + SHA-256) -> final seeds -> test read once -> reports and cost.
+ 9  Techniques and tools (30 s): PyTorch, AdamW, scikit-learn for the GBT, Kaggle T4, pytest, Git.
+10  Snapshot (45 s): the real console output of the final test. Point at the kd_attn_T_full rows (7, 11, 8
+    helps, 0 hurts) and the T_f rows (almost nothing).
+11  Methodology (45 s): the 8 steps + pipeline figure; stress "split by engine", "statistics from training
+    engines only", "test read once".
+12  Algorithms (45 s): encoder figure; kd_out = blend of label and teacher prediction; kd_attn adds
+    attention-map matching (KL); AdamW; bootstrap for confidence.
+13  Experimental results (75 s): 105x / 100x / 3.2x; full data: teacher never better than its best student,
+    so nothing to distil; GBT and ensemble findings.
+14  Limited data (75 s): table 7/11/8 with 0 hurt; KD_out 5/11/6; key insight: T_f 1/0/2 vs S_full 9/12/7
+    => gain comes from extra engines, not size. Mention 3.17 / 3.75 / 1.06 cycles and "near failure gains most".
+15  Key highlights (30 s): 1 teacher + 4 students; thousands of runs; 78 test functions / 124 cases;
+    reproducible pipeline; conditions identified.
+16  Learning (30 s): technical and professional learning.
+17  Roles and learning outcomes (40 s): each member's role (one line each) + SO list.
+18  References + Thank you (15 s).
+
+==========================================================================================================
+14. LIKELY QUESTIONS AND GOOD ANSWERS
+==========================================================================================================
+Q: So does knowledge distillation work or not?
+A: It depends on data. With all training engines, no: the small model trained alone is already as good, and the
+   teacher was never better than its best student. When the student has fewer engines than the teacher, yes:
+   1 to 4 cycles better, with intervals above zero.
+
+Q: Why was your teacher not better than the students? Isn't that a failed teacher?
+A: We gave every model the same widened search, and the big model still did not beat the best student by the
+   pre-set margin. On C-MAPSS, ~1,000 weights seem to be enough for 30-cycle windows of 14 sensors. That is a
+   finding in itself: on this data, compression is nearly free.
+
+Q: How do you know the gain is from data and not from the teacher being large?
+A: Two controls. T_f is equally large but saw only the student's engines: it helps in at most 2 of 12 cells and
+   its effect interval includes zero. S_full is the student's size but saw all engines: it helps in 9/12/7 cells,
+   as much as the big teacher. Big without data does nothing; data without size works.
+
+Q: Why the RUL cap at 125?
+A: Standard practice on C-MAPSS: early in life the engine is healthy and its exact remaining life is not visible in
+   the sensors, so labels are capped (piece-wise linear target).
+
+Q: Why per-regime normalisation?
+A: FD002 has six operating conditions; raw sensor values jump with the condition, not the wear. Standardising per
+   condition removes that. Statistics come only from training engines to avoid leakage.
+
+Q: Why only 5 seeds? Is that enough?
+A: Five paired seeds per comparison, plus a bootstrap over seeds and test engines, a mixed model and a sign test.
+   The main effects have 95% intervals well above zero (e.g. 3.75 [2.73, 4.77] at 25%). More seeds would be better;
+   we list it as a limitation.
+
+Q: What is the NASA score?
+A: An asymmetric penalty: exp(-e/13)-1 for early predictions, exp(e/10)-1 for late ones (e = predicted - true).
+   Late is punished more because predicting failure too late is dangerous.
+
+Q: What is attention distillation exactly?
+A: Besides copying the teacher's output, the student matches the teacher's attention map: for each of the 30 time
+   steps, a probability distribution over which steps to attend to. We use KL divergence on the head-averaged map of
+   the last block. Since both maps are 30x30, teacher and student can differ in size without an adapter.
+
+Q: Why no temperature in distillation?
+A: Temperature softens class probabilities in classification. Our output is a single number (RUL), so a
+   temperature has nothing to soften and cancels out.
+
+Q: Why not FD004?
+A: Scope and compute budget (Kaggle GPU quota). FD001-FD003 cover one vs six operating conditions and one vs two
+   fault modes. FD004 is the natural next step.
+
+Q: GBT beat your Transformers. Why use Transformers at all?
+A: The project's question is about distillation between Transformers (the proposal's scope). We report the GBT
+   honestly as a reference. Our finding is about WHEN distillation helps, which does not depend on being state of the art.
+
+Q: Is 3.2x faster worth it if FLOPs fall 100x?
+A: At these tiny sizes the CPU time is dominated by fixed overheads, so latency falls less than FLOPs. On a
+   microcontroller the gap could differ; we measured on a laptop CPU only (limitation).
+
+Q: How do you prevent data leakage?
+A: Split by engine, statistics from training engines only, hyperparameters chosen on validation engines, test set
+   read once after validation verdicts were recorded, frozen configs with SHA-256 hashes.
+
+Q: Is your work reproducible?
+A: Yes: every run's settings, learning curve and weights are saved; tables and figures are generated from the
+   result files; 1,380 test scores were recomputed by an independent implementation (max difference 3.5e-6 cycles);
+   124 pytest cases pass; code and logs are on GitHub (ashdev-7/rul-kd).
+
+Q: Real-world use?
+A: A site with few failure histories receiving a fleet-trained model; distil into a small on-device model. Or when
+   data cannot be shared but models can. If you have all the data, just train the small model directly.
+
+Q: What would you do next?
+A: FD004 and N-CMAPSS; a stronger base model (sensor attention, longer windows); fine-tuning and self-distillation
+   baselines at the fractions; latency on an actual embedded board.
+
+Q: What was YOUR role? (prepare your own line; from slide 17)
+   Divyansh: evaluation (metrics, cost measurement, reports). Maurya: integration and documentation (pipeline,
+   testing, report). Navya: data preparation (loading, scaling, windowing, splits). Prakul: teacher model (design,
+   tuning, training). Yash: students and distillation (student sizes, distillation losses, controls, experiment drivers).
+
+==========================================================================================================
+15. GLOSSARY
+==========================================================================================================
+ RUL        remaining useful life, in cycles
+ C-MAPSS    NASA turbofan run-to-failure simulation dataset; FD001-FD004 subsets
+ Regime     operating condition (altitude, Mach, throttle combination); FD002 has six
+ Window     30 consecutive cycles x 14 sensors = one model input
+ RMSE       root mean squared error, in cycles; lower is better
+ NASA score asymmetric error sum; late predictions punished more
+ FLOPs      floating-point operations per prediction (here 2 x multiply-accumulates)
+ KD         knowledge distillation: student learns from a teacher's outputs
+ kd_out     output distillation (blend label with teacher prediction, weight alpha)
+ kd_attn    kd_out + attention-map matching (KL, weight beta)
+ T_full     big teacher trained on all engines
+ T_f        big teacher trained on the student's few engines (data control)
+ S_full     student-sized model trained on all engines (size control)
+ Cell       one subset x one fraction x one student (12 per fraction)
+ Helps      mean gain >= max(0.3, sd) and better on >= 4 of 5 seeds
+ Bootstrap  resampling seeds and test engines to get a 95% interval for the mean gain
+ Main grid  the first experiment (10 seeds, smaller search) where the teacher was under-tuned
+ GBT        gradient-boosted tree (scikit-learn HistGradientBoostingRegressor), a non-neural reference
+ SA / SD    sensor-attention Transformers at sizes A / D (attention across the 14 sensors)
+ ES_D       ensemble of five D students
+
+==========================================================================================================
+16. NUMBERS CHEAT SHEET
+==========================================================================================================
+ Weights: T 103,489 | A 18,625 | B 5,217 | C 2,993 | D 985
+ D vs T: 105x fewer weights, 100x fewer FLOPs (66,256 vs 6,643,328), 3.2x faster (0.32 vs 1.00 ms)
+ Data: 14 sensors, window 30, RUL cap 125, split 80/20 by engine, seeds 6-10 for final comparisons
+ Full data test RMSE, T vs D: FD001 14.52 vs 15.86 | FD002 14.69 vs 14.01 | FD003 14.01 vs 14.18
+ Teacher validation lead: +0.08 / -0.42 / -0.14 vs margins 0.62 / 0.38 / 0.53 -> never established
+ Main grid (before widened search): T 17.01 vs D 15.90 (FD001), T 17.55 vs D 14.30 (FD002)
+ Fewer engines, kd_attn from T_full: helps 7 / 11 / 8 of 12 cells, hurts 0
+ kd_out from T_full: 5 / 11 / 6 | T_f (data control): 1 / 0 / 2 | S_full (size control): 9 / 12 / 7
+ Pooled gain kd_attn T_full: 3.17 / 3.75 / 1.06 cycles at 10 / 25 / 50%
+ Student alone at 10/25/50/100%: 23.91 / 19.72 / 16.54 / 14.97; with kd_attn: 20.74 / 15.97 / 15.48
+ Near failure (0-25 cycles left, 25%): 12.8 -> 8.5
+ GBT@60: FD001 12.59, FD002 11.83 | SD@60 FD001 12.34 | ES_D: FD001 14.82, FD002 13.77
+ Runs: 2,844 fewer-engine runs, 18.6 GPU-hours (Tesla T4); 1,380 test runs read once
+ Tests: 78 test functions, 124 test cases

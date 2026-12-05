@@ -1010,3 +1010,18 @@ Relationship to `decision-log.md`: that file is the project's formal record (D-/
 - **To do:** delete or rotate the API key, which was pasted into the chat. Check ElevenLabs' free-plan attribution terms. Add the four photos, then rebuild with `python video/build_video.py` (the audio is already in `video/build/audio`).
 - **When:** 2026-12-05 IST.
 - **Where:** `video/narration_elevenlabs.py`, `make_clip_sheet.py`, `import_clips.py`, `build_video.py` (section 7 padding).
+## N-105 — Venues and the IJPHM paper (2026-12-05)
+- **Venues checked online:**
+  - PHM Society 2027: abstract 20 Dec 2026 (optional), full paper 18 Apr 2027, conference 27–29 Sep 2027 in Long Beach; abstracts are not a prerequisite.
+  - IJPHM: free, rolling, decision in about 8–12 weeks, no dual submission, APA style, CC BY 3.0 footnote.
+  - TMLR: rolling, decision in about 9 weeks.
+  - IEEE ICPHM 2027: the 1 Feb 2027 date comes from a snippet only; the site shows a placeholder.
+- **Paper:** `paper/main.tex` with build scripts in `paper/`; build with TinyTeX pdflatex (twice).
+- **Why this way:** the review recommended one story and honest wording, which needs no compute; Yash asked for existing results only.
+- **When:** 2026-12-05 IST.
+
+
+## N-106 — Paper authors filled in (2026-12-05)
+- **What:** authors added to the paper (D-061); e-mail and licence still red TODOs.
+- **GitHub contributors:** team members without push access should fork the repo, commit (e.g. their name in the README) and open a pull request; once Yash merges it into master they appear as contributors. Prakul already has 3 commits on master.
+- **When:** 2026-12-05 IST.

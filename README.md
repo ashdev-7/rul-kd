@@ -99,4 +99,4 @@ checked on any platform.
 
 ## Licence
 
-Not yet chosen. C-MAPSS is NASA data and is not redistributed here.
+Code and records: MIT Licence (see `LICENSE`). C-MAPSS is NASA data and is not redistributed here.

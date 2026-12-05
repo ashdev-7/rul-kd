@@ -12,8 +12,12 @@ __pycache__/
 *.tmp
 # downloaded Kaggle outputs, imported into results/ after checks
 downloads/
-# licence not yet chosen (D-043)
-LICENSE
 video/photos/
 video/build/
 video/*.mp4
+# LaTeX build leftovers
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/build/latex.log
+paper/build/page*.png
